@@ -8,6 +8,7 @@ import { LoginView } from "./views/LoginView";
 import { MovementDialog } from "./views/MovementDialog";
 import { MovementsView } from "./views/MovementsView";
 import { PackageDialog } from "./views/PackageDialog";
+import { ClosuresView, DebtsView, DepotsView, ValidationView } from "./views/BusinessViews";
 
 export default function App() {
   const controller = usePackagingController();
@@ -24,7 +25,7 @@ export default function App() {
   }, [controller.setMovementOpen, controller.setPackageOpen]);
 
   if (controller.authLoading) {
-    return <div className="loading-screen" role="status">Connexion à Supabase…</div>;
+    return <div className="loading-screen" role="status">Connexion Ã  Supabaseâ€¦</div>;
   }
 
   if (!controller.user) {
@@ -76,6 +77,10 @@ export default function App() {
             onNewMovement={() => controller.setMovementOpen(true)}
           />
         )}
+        {controller.page === "depots" && <DepotsView />}
+        {controller.page === "validation" && <ValidationView />}
+        {controller.page === "debts" && <DebtsView />}
+        {controller.page === "closures" && <ClosuresView />}
         {controller.page === "history" && (
           <MovementsView
             data={controller.data}
@@ -87,7 +92,7 @@ export default function App() {
             onExport={() => exportMovementsCsv(controller.data.movements, controller.data.packages)}
           />
         )}
-        {controller.loading && <div className="loading-inline" role="status">Actualisation des données…</div>}
+        {controller.loading && <div className="loading-inline" role="status">Actualisation des donnÃ©esâ€¦</div>}
       </AppShell>
       {controller.movementOpen && (
         <MovementDialog

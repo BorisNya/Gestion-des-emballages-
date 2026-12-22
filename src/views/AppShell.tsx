@@ -3,10 +3,10 @@ import type { PageName } from "../models/packaging";
 import { PAGE_TITLES } from "../models/packaging";
 
 const navigation: { page: PageName; icon: string; label: string }[] = [
-  { page: "dashboard", icon: "▦", label: "Vue d'ensemble" },
-  { page: "stock", icon: "▤", label: "Mes emballages" },
-  { page: "movements", icon: "⇄", label: "Mouvements" },
-  { page: "history", icon: "◷", label: "Historique" },
+  { page: "dashboard", icon: "â–¦", label: "Vue d'ensemble" },
+  { page: "stock", icon: "â–¤", label: "Mes emballages" },
+  { page: "movements", icon: "â‡„", label: "Mouvements" },
+  { page: "history", icon: "â—·", label: "Historique" },
 ];
 
 export function AppShell({
@@ -33,7 +33,7 @@ export function AppShell({
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">E</div>
-          <div><div className="brand-name">Emballages</div><div className="brand-caption">Gestion de dépôt</div></div>
+          <div><div className="brand-name">Emballages</div><div className="brand-caption">Gestion de dÃ©pÃ´t</div></div>
         </div>
         <div className="nav-label">Espace de travail</div>
         <nav className="nav" aria-label="Navigation principale">
@@ -50,8 +50,8 @@ export function AppShell({
             </button>
           ))}
         </nav>
-        <div className="connection-state"><span className="connection-dot" />Base Supabase connectée</div>
-        <div className="sidebar-bottom">Suivi des consignes · Données synchronisées</div>
+        <div className="connection-state"><span className="connection-dot" />Base Supabase connectÃ©e</div>
+        <div className="sidebar-bottom">Suivi des consignes Â· DonnÃ©es synchronisÃ©es</div>
       </aside>
       <main className="main">
         <header className="topbar">
@@ -60,8 +60,8 @@ export function AppShell({
             <div className="today">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
             <div className="user-chip">
               <div className="avatar">{email.charAt(0).toUpperCase() || "D"}</div>
-              <div><div className="user-name">{email}</div><div className="user-role">Dépôt partagé</div></div>
-              <button className="btn btn-light signout-btn" onClick={onLogout} type="button">Déconnexion</button>
+              <div><div className="user-name">{email}</div><div className="user-role">DÃ©pÃ´t partagÃ©</div></div>
+              <button className="btn btn-light signout-btn" onClick={onLogout} type="button">DÃ©connexion</button>
             </div>
           </div>
         </header>
@@ -69,8 +69,8 @@ export function AppShell({
           {dataError && (
             <div className="auth-status show error data-error" role="alert">
               <span>{dataError}</span>
-              <button className="text-link" onClick={onRetry} type="button">Réessayer</button>
-              <button className="text-link" onClick={onDismissError} type="button" aria-label="Fermer">×</button>
+              <button className="text-link" onClick={onRetry} type="button">RÃ©essayer</button>
+              <button className="text-link" onClick={onDismissError} type="button" aria-label="Fermer">Ã—</button>
             </div>
           )}
           {children}

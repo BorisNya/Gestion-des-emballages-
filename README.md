@@ -12,7 +12,7 @@ Application React + TypeScript organisée en MVC :
 1. Installer Node.js 20.19+ ou 22.12+.
 2. Installer les dépendances avec `npm install`.
 3. Créer `.env.local` à partir de `.env.example`, puis renseigner l'URL Supabase et la clé publique.
-4. Exécuter `supabase/schema.sql` dans le SQL Editor de Supabase.
+4. Sauvegarder la base, puis exécuter `supabase/final-migration.sql` une seule fois dans le SQL Editor de Supabase.
 5. Créer les comptes autorisés dans Supabase Authentication.
 6. Lancer `npm run dev`.
 

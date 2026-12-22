@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   NewPackagingItem,
   NewPackagingMovement,
   PackagingData,
@@ -7,7 +7,7 @@ import { supabase } from "./supabaseClient";
 
 function getClient() {
   if (!supabase) {
-    throw new Error("Configuration Supabase absente. Créez un fichier .env.local.");
+    throw new Error("Configuration Supabase absente. CrÃ©ez un fichier .env.local.");
   }
   return supabase;
 }
@@ -103,4 +103,72 @@ export function subscribeToPackagingChanges(onChange: () => void) {
 
 export async function removePackagingSubscription(channel: ReturnType<typeof subscribeToPackagingChanges>) {
   if (supabase) await supabase.removeChannel(channel);
+}
+
+export interface DepotRow {
+  id: string;
+  name: string;
+  depot_type: string;
+  status: string;
+}
+
+export interface PendingMovementRow {
+  id: string;
+  reference: string;
+  quantity: number;
+  status: string;
+  movement_date: string;
+  reason: string | null;
+  source_depot_id: string | null;
+  destination_depot_id: string | null;
+}
+
+export interface DebtAccountRow {
+  id: string;
+  status: string;
+  debtor_depot_id: string;
+  creditor_depot_id: string;
+  item_id: string | null;
+  created_at: string;
+}
+
+export async function fetchDepots(): Promise<DepotRow[]> {
+  const { data, error } = await getClient().from("depots").select("id,name,depot_type,status").order("name");
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function createDepot(name: string, depotType: "DEPOT_PRINCIPAL" | "DEPOT_SECONDaire" | "BRASSERIE" | "CLIENT" | "PARTENAIRE") {
+  const company = await getClient().rpc("bootstrap_tenant", { p_company_name: "Mon dépôt" });
+  if (company.error) throw new Error(company.error.message);
+  const { error } = await getClient().from("depots").insert({ company_id: company.data as string, name, depot_type: depotType, status: "ACTIVE" });
+  if (error) throw new Error(error.message);
+}
+
+export async function fetchPendingMovements(): Promise<PendingMovementRow[]> {
+  const { data, error } = await getClient().from("packaging_movements").select("id,reference,quantity,status,movement_date,reason,source_depot_id,destination_depot_id").eq("status", "EN_ATTENTE").order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => ({ ...row, quantity: Number(row.quantity) }));
+}
+
+export async function validateMovement(movementId: string, decision: "VALIDÉ" | "REFUSÉ", reason: string) {
+  const { error } = await getClient().rpc("validate_packaging_movement", { p_movement_id: movementId, p_decision: decision, p_reason: reason || null });
+  if (error) throw new Error(error.message);
+}
+
+export async function fetchDebtAccounts(): Promise<DebtAccountRow[]> {
+  const { data, error } = await getClient().from("debt_accounts").select("id,status,debtor_depot_id,creditor_depot_id,item_id,created_at").order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function settleDebt(debtAccountId: string, quantity: number) {
+  const key = crypto.randomUUID();
+  const { error } = await getClient().rpc("settle_debt_account", { p_debt_account_id: debtAccountId, p_quantity: quantity, p_idempotency_key: key });
+  if (error) throw new Error(error.message);
+}
+
+export async function closeBusinessDay(depotId: string, businessDate: string) {
+  const { error } = await getClient().rpc("close_business_day", { p_depot_id: depotId, p_business_date: businessDate });
+  if (error) throw new Error(error.message);
 }

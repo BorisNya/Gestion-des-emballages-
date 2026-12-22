@@ -7,7 +7,7 @@ export const MOVEMENT_TYPES = [
 
 export type MovementType = (typeof MOVEMENT_TYPES)[number];
 export type DamageSource = "available" | "circulating";
-export type PageName = "dashboard" | "stock" | "movements" | "history";
+export type PageName = "dashboard" | "stock" | "movements" | "history" | "depots" | "validation" | "debts" | "closures";
 
 export interface PackagingItem {
   id: string;
@@ -58,6 +58,10 @@ export const PAGE_TITLES: Record<PageName, string> = {
   stock: "Mes emballages",
   movements: "Mouvements de stock",
   history: "Historique",
+  depots: "Dépôts",
+  validation: "Validations",
+  debts: "Dettes",
+  closures: "Clôtures",
 };
 
 export const EMPTY_PACKAGING_DATA: PackagingData = {
@@ -82,23 +86,23 @@ export function formatDate(date: string): string {
 }
 
 export function movementErrorMessage(error: unknown): string {
-  if (!(error instanceof Error)) return "Une erreur est survenue. Réessayez.";
+  if (!(error instanceof Error)) return "Une erreur est survenue. RÃ©essayez.";
   if (error.message.includes("Invalid login credentials")) {
     return "Adresse e-mail ou mot de passe incorrect.";
   }
   if (error.message.includes("Failed to fetch")) {
-    return "Connexion à Supabase impossible. Vérifiez votre Internet et la configuration.";
+    return "Connexion Ã  Supabase impossible. VÃ©rifiez votre Internet et la configuration.";
   }
   if (error.message.includes("23505")) {
-    return "Un emballage porte déjà ce nom dans le dépôt.";
+    return "Un emballage porte dÃ©jÃ  ce nom dans le dÃ©pÃ´t.";
   }
   if (error.message.includes("42501") || error.message.includes("PGRST301")) {
-    return "Accès refusé. Vérifiez que votre compte est autorisé.";
+    return "AccÃ¨s refusÃ©. VÃ©rifiez que votre compte est autorisÃ©.";
   }
   if (
     error.message.includes("Stock insuffisant") ||
-    error.message.includes("Retour supérieur") ||
-    error.message.includes("Quantité supérieure") ||
+    error.message.includes("Retour supÃ©rieur") ||
+    error.message.includes("QuantitÃ© supÃ©rieure") ||
     error.message.includes("Type de mouvement")
   ) {
     return error.message;
