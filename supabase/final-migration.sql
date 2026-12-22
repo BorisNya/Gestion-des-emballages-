@@ -264,23 +264,23 @@ drop policy if exists "Authenticated users can add packaging items" on public.pa
 drop policy if exists "Authenticated users can view packaging movements" on public.packaging_movements;
 
 drop policy if exists "company membership view" on public.companies;
-create policy 'company membership view' on public.companies for select to authenticated using (id=public.current_company_id());
+create policy "company membership view" on public.companies for select to authenticated using (id=public.current_company_id());
 drop policy if exists "membership view" on public.memberships;
-create policy 'membership view' on public.memberships for select to authenticated using (company_id=public.current_company_id());
+create policy "membership view" on public.memberships for select to authenticated using (company_id=public.current_company_id());
 drop policy if exists "depots company" on public.depots;
-create policy 'depots company' on public.depots for all to authenticated using (company_id=public.current_company_id()) with check (company_id=public.current_company_id());
+create policy "depots company" on public.depots for all to authenticated using (company_id=public.current_company_id()) with check (company_id=public.current_company_id());
 drop policy if exists "items company" on public.packaging_items;
-create policy 'items company' on public.packaging_items for all to authenticated using (company_id=public.current_company_id()) with check (company_id=public.current_company_id());
+create policy "items company" on public.packaging_items for all to authenticated using (company_id=public.current_company_id()) with check (company_id=public.current_company_id());
 drop policy if exists "movements company" on public.packaging_movements;
-create policy 'movements company' on public.packaging_movements for all to authenticated using (company_id=public.current_company_id()) with check (company_id=public.current_company_id());
+create policy "movements company" on public.packaging_movements for all to authenticated using (company_id=public.current_company_id()) with check (company_id=public.current_company_id());
 drop policy if exists "ledger company" on public.stock_ledger;
-create policy 'ledger company' on public.stock_ledger for select to authenticated using (company_id=public.current_company_id());
+create policy "ledger company" on public.stock_ledger for select to authenticated using (company_id=public.current_company_id());
 drop policy if exists "debt account company" on public.debt_accounts;
-create policy 'debt account company' on public.debt_accounts for all to authenticated using (company_id=public.current_company_id()) with check (company_id=public.current_company_id());
+create policy "debt account company" on public.debt_accounts for all to authenticated using (company_id=public.current_company_id()) with check (company_id=public.current_company_id());
 drop policy if exists "business day company" on public.business_days;
-create policy 'business day company' on public.business_days for all to authenticated using (company_id=public.current_company_id()) with check (company_id=public.current_company_id());
+create policy "business day company" on public.business_days for all to authenticated using (company_id=public.current_company_id()) with check (company_id=public.current_company_id());
 drop policy if exists "closure company" on public.daily_closures;
-create policy 'closure company' on public.daily_closures for all to authenticated using (exists(select 1 from public.business_days b where b.id=daily_closures.business_day_id and b.company_id=public.current_company_id())) with check (exists(select 1 from public.business_days b where b.id=business_day_id and b.company_id=public.current_company_id()));
+create policy "closure company" on public.daily_closures for all to authenticated using (exists(select 1 from public.business_days b where b.id=daily_closures.business_day_id and b.company_id=public.current_company_id())) with check (exists(select 1 from public.business_days b where b.id=business_day_id and b.company_id=public.current_company_id()));
 
 grant usage on schema public to authenticated;
 grant select,insert on public.packaging_items to authenticated;
