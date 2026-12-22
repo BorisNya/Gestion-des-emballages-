@@ -38,6 +38,36 @@ create table if not exists public.memberships (
   status text not null default 'ACTIVE', created_at timestamptz not null default now(), unique(company_id,user_id)
 );
 
+do $$
+declare
+  membership_constraint text;
+begin
+  select conname into membership_constraint
+  from pg_constraint
+  where conrelid = 'public.memberships'::regclass
+    and contype = 'c'
+    and pg_get_constraintdef(oid) like '%role%';
+
+  if membership_constraint is not null then
+    execute format('alter table public.memberships drop constraint %I', membership_constraint);
+  end if;
+
+  alter table public.memberships
+    add constraint memberships_role_check
+    check (role in (
+      'SUPER_ADMIN',
+      'SUPER_CTI',
+      'DG',
+      'CHEF_DEPOT',
+      'RESPONSABLE_DEPOT',
+      'RESPONSABLE_EMBALLAGE',
+      'GESTIONNAIRE',
+      'CLIENT',
+      'PARTENAIRE'
+    ));
+end;
+$$;
+
 create table if not exists public.depots (
   id uuid primary key default gen_random_uuid(), company_id uuid not null references public.companies(id),
   name text not null, depot_type text not null check (depot_type in ('BRASSERIE','DEPOT_PRINCIPAL','DEPOT_SECONDAIRE','CLIENT','PARTENAIRE')),
