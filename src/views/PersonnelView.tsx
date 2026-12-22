@@ -29,7 +29,7 @@ export function PersonnelView({
   const [error, setError] = useState("");
 
   const [memberUserId, setMemberUserId] = useState("");
-  const [memberRole, setMemberRole] = useState<"DG" | "RESPONSABLE_DEPOT" | "GESTIONNAIRE" | "CLIENT">("GESTIONNAIRE");
+  const [memberRole, setMemberRole] = useState<"DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE">("GESTIONNAIRE");
   const [memberStatus, setMemberStatus] = useState("ACTIVE");
   const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
 
@@ -53,8 +53,8 @@ export function PersonnelView({
     void load();
   }, [load]);
 
-  async function submitMember(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitMember(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
     setError("");
     try {
       if (editingMemberId) {
@@ -128,7 +128,7 @@ export function PersonnelView({
                 </div>
                 <div className="field">
                   <label htmlFor="persMemberRole">Rôle</label>
-                  <select id="persMemberRole" value={memberRole} onChange={(e) => setMemberRole(e.target.value as "DG" | "RESPONSABLE_DEPOT" | "GESTIONNAIRE" | "CLIENT")}>
+                  <select id="persMemberRole" value={memberRole} onChange={(e) => setMemberRole(e.target.value as "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE")}>
                     {STAFF_ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                   </select>
                 </div>
@@ -175,7 +175,7 @@ export function PersonnelView({
                         {editingMemberId === m.id && (
                           <div className="form" style={{ padding: 0, marginTop: 8, gap: 8, display: "flex", flexWrap: "wrap" }}>
                             <input className="search" value={memberUserId} onChange={(e) => setMemberUserId(e.target.value)} style={{ minHeight: "auto", padding: "6px 10px", fontSize: "12px", flex: 1, minWidth: 150 }} />
-                            <select className="filter-select" value={memberRole} onChange={(e) => setMemberRole(e.target.value as "DG" | "RESPONSABLE_DEPOT" | "GESTIONNAIRE" | "CLIENT")} style={{ minHeight: "auto", padding: "6px 10px", fontSize: "12px", minWidth: 140 }}>
+                            <select className="filter-select" value={memberRole} onChange={(e) => setMemberRole(e.target.value as "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE")} style={{ minHeight: "auto", padding: "6px 10px", fontSize: "12px", minWidth: 140 }}>
                               {STAFF_ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                             </select>
                             <select className="filter-select" value={memberStatus} onChange={(e) => setMemberStatus(e.target.value)} style={{ minHeight: "auto", padding: "6px 10px", fontSize: "12px", minWidth: 140 }}>
@@ -183,7 +183,7 @@ export function PersonnelView({
                               <option value="SUSPENDED">Suspendu</option>
                             </select>
                             <button className="btn btn-primary" type="button" onClick={() => { setEditingMemberId(null); }} style={{ minHeight: "auto", padding: "6px 12px", fontSize: "12px" }}>Annuler</button>
-                            <button className="btn btn-light" type="button" onClick={submitMember} style={{ minHeight: "auto", padding: "6px 12px", fontSize: "12px" }}>Enregistrer</button>
+                            <button className="btn btn-light" type="button" onClick={() => void submitMember()} style={{ minHeight: "auto", padding: "6px 12px", fontSize: "12px" }}>Enregistrer</button>
                           </div>
                         )}
                       </td>

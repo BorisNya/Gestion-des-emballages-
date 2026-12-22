@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   NewPackagingItem,
   NewPackagingMovement,
   PackagingData,
@@ -189,7 +189,7 @@ export interface MembershipRow {
   id: string;
   company_id: string;
   user_id: string;
-  role: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE";
+  role: "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE";
   status: string;
   created_at: string;
 }
@@ -221,12 +221,12 @@ export async function fetchMemberships(): Promise<MembershipRow[]> {
   return data ?? [];
 }
 
-export async function createMembership(email: string, fullName: string | null, role: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE", companyId: string | null) {
-  const { error } = await getClient().from("memberships").insert({ company_id: companyId || null, user_id: email, role, status: "ACTIVE" });
+export async function createMembership(email: string, _fullName: string | null, role: "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE", companyId: string | null) {
+  if (!companyId) throw new Error("Sélectionnez une société avant d'ajouter un membre.");
+  const { error } = await getClient().from("memberships").insert({ company_id: companyId, user_id: email, role, status: "ACTIVE" });
   if (error) throw new Error(error.message);
 }
-
-export async function updateMembership(membershipId: string, updates: { role?: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE"; status?: string }) {
+export async function updateMembership(membershipId: string, updates: { role?: "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE"; status?: string }) {
   const { error } = await getClient().from("memberships").update(updates).eq("id", membershipId);
   if (error) throw new Error(error.message);
 }

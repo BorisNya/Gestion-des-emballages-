@@ -90,8 +90,8 @@ export interface Database {
         Relationships: [];
       };
       memberships: {
-        Row: { id: string; company_id: string; user_id: string; role: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE"; status: string; created_at: string };
-        Insert: { id?: string; company_id: string; user_id: string; role?: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE"; status?: string; created_at?: string };
+        Row: { id: string; company_id: string; user_id: string; role: "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE"; status: string; created_at: string };
+        Insert: { id?: string; company_id: string; user_id: string; role?: "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE"; status?: string; created_at?: string };
         Update: Partial<Database["public"]["Tables"]["memberships"]["Insert"]>;
         Relationships: [];
       };

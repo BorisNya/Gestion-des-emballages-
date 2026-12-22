@@ -1,8 +1,10 @@
+import { Panel } from "./Shared";
 export function PartenairePortailView({
   companyId,
 }: {
   companyId: string;
 }) {
+  void companyId;
   return (
     <section>
       <div className="welcome">

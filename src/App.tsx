@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePackagingController } from "./controllers/usePackagingController";
 import { fetchMemberships } from "./services/packagingService";
-import { PageName } from "./models/packaging";
+import type { PageName } from "./models/packaging";
 import { exportMovementsCsv } from "./views/Shared";
 import { AppShell } from "./views/AppShell";
 import { DashboardView } from "./views/DashboardView";
@@ -14,14 +14,13 @@ import { ClosuresView, DebtsView, DepotsView, ValidationView } from "./views/Bus
 import { SuperAdminView } from "./views/SuperAdminView";
 import { CreateUserView } from "./views/CreateUserView";
 import { PersonnelView } from "./views/PersonnelView";
-import { CreateUserView } from "./views/CreateUserView";
 import { DgDashboardView } from "./views/DgDashboardView";
 import { ChefDepotView } from "./views/ChefDepotView";
 import { ResponsableEmballageView } from "./views/ResponsableEmballageView";
 import { ClientPortailView } from "./views/ClientPortailView";
 import { PartenairePortailView } from "./views/PartenairePortailView";
 
-type UserRole = "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE";
+type UserRole = "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE";
 
 export default function App() {
   const controller = usePackagingController();
@@ -45,8 +44,11 @@ export default function App() {
     if (controller.user && userRole && controller.page === "dashboard") {
       const defaultPage: Record<UserRole, PageName> = {
         SUPER_ADMIN: "super-admin",
+        SUPER_CTI: "super-admin",
         DG: "dg-dashboard",
         CHEF_DEPOT: "chef-depot",
+        RESPONSABLE_DEPOT: "chef-depot",
+        GESTIONNAIRE: "chef-depot",
         RESPONSABLE_EMBALLAGE: "responsable-emballage",
         CLIENT: "client-portail",
         PARTENAIRE: "partenaire-portail",
@@ -81,10 +83,10 @@ export default function App() {
           <div className="eyebrow">Accès sécurisé</div>
           <h1>Connexion au dépôt</h1>
           <p className="subtitle">Vérification de votre session…</p>
-          <div className="skeleton" style={{ height: 10px, marginTop: 20, width: "70%" }} />
-          <div className="skeleton" style={{ height: 10px, marginTop: 12, width: "55%" }} />
-          <div className="skeleton" style={{ height: 40px, marginTop: 16, width: "100%", borderRadius: 8px }} />
-          <div className="skeleton" style={{ height: 40px, marginTop: 12, width: "100%", borderRadius: 8px }} />
+          <div className="skeleton" style={{ height: "10px", marginTop: "20px", width: "70%" }} />
+          <div className="skeleton" style={{ height: "10px", marginTop: "12px", width: "55%" }} />
+          <div className="skeleton" style={{ height: "40px", marginTop: "16px", width: "100%", borderRadius: "8px" }} />
+          <div className="skeleton" style={{ height: "40px", marginTop: "12px", width: "100%", borderRadius: "8px" }} />
         </div>
       </section>
     );
@@ -112,7 +114,6 @@ export default function App() {
         onDismissError={controller.clearDataError}
         onRetry={() => void controller.refresh()}
         userRole={userRole ?? undefined}
-        userCompanyId={userCompanyId}
       >
         {controller.page === "dashboard" && (
           <DashboardView

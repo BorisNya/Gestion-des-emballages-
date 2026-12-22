@@ -54,12 +54,12 @@ export function SuperAdminView() {
 
   const [memberUserId, setMemberUserId] = useState("");
   const [memberCompanyId, setMemberCompanyId] = useState("");
-  const [memberRole, setMemberRole] = useState<"SUPER_CTI" | "DG" | "RESPONSABLE_DEPOT" | "GESTIONNAIRE" | "CLIENT">("DG");
+  const [memberRole, setMemberRole] = useState<"SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE">("DG");
   const [memberStatus, setMemberStatus] = useState("ACTIVE");
   const [editingMembershipId, setEditingMembershipId] = useState<string | null>(null);
 
-  async function submitCompany(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitCompany(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
     setError("");
     try {
       if (editingCompanyId) {
@@ -77,8 +77,8 @@ export function SuperAdminView() {
     }
   }
 
-  async function submitMembership(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitMembership(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
     setError("");
     try {
       if (editingMembershipId) {
@@ -217,7 +217,7 @@ export function SuperAdminView() {
                                 <option value="SUSPENDED">Suspendue</option>
                               </select>
                               <button className="btn btn-primary" type="button" onClick={() => { setEditingCompanyId(null); }} style={{ minHeight: "auto", padding: "6px 12px", fontSize: "12px" }}>Annuler</button>
-                              <button className="btn btn-light" type="button" onClick={submitCompany} style={{ minHeight: "auto", padding: "6px 12px", fontSize: "12px" }}>Enregistrer</button>
+                              <button className="btn btn-light" type="button" onClick={() => void submitCompany()} style={{ minHeight: "auto", padding: "6px 12px", fontSize: "12px" }}>Enregistrer</button>
                             </div>
                           )}
                         </td>
@@ -274,7 +274,7 @@ export function SuperAdminView() {
                 </div>
                 <div className="field">
                   <label htmlFor="saMemberRole">Rôle</label>
-                  <select id="saMemberRole" value={memberRole} onChange={(e) => setMemberRole(e.target.value as "SUPER_CTI" | "DG" | "RESPONSABLE_DEPOT" | "GESTIONNAIRE" | "CLIENT")}>
+                  <select id="saMemberRole" value={memberRole} onChange={(e) => setMemberRole(e.target.value as "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE")}>
                     {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                   </select>
                 </div>
@@ -317,7 +317,7 @@ export function SuperAdminView() {
                               <div className="form" style={{ padding: 0, marginTop: 8, gap: 8, display: "flex", flexWrap: "wrap" }}>
                                 <input className="search" value={memberUserId} onChange={(e) => setMemberUserId(e.target.value)} style={{ minHeight: "auto", padding: "6px 10px", fontSize: "12px", flex: 1, minWidth: 150 }} />
                                 <input className="search" value={memberCompanyId} onChange={(e) => setMemberCompanyId(e.target.value)} style={{ minHeight: "auto", padding: "6px 10px", fontSize: "12px", flex: 1, minWidth: 150 }} />
-                                <select className="filter-select" value={memberRole} onChange={(e) => setMemberRole(e.target.value as "SUPER_CTI" | "DG" | "RESPONSABLE_DEPOT" | "GESTIONNAIRE" | "CLIENT")} style={{ minHeight: "auto", padding: "6px 10px", fontSize: "12px", minWidth: 140 }}>
+                                <select className="filter-select" value={memberRole} onChange={(e) => setMemberRole(e.target.value as "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE")} style={{ minHeight: "auto", padding: "6px 10px", fontSize: "12px", minWidth: 140 }}>
                                   {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                                 </select>
                                 <select className="filter-select" value={memberStatus} onChange={(e) => setMemberStatus(e.target.value)} style={{ minHeight: "auto", padding: "6px 10px", fontSize: "12px", minWidth: 140 }}>
@@ -325,7 +325,7 @@ export function SuperAdminView() {
                                   <option value="SUSPENDED">Suspendu</option>
                                 </select>
                                 <button className="btn btn-primary" type="button" onClick={() => { setEditingMembershipId(null); }} style={{ minHeight: "auto", padding: "6px 12px", fontSize: "12px" }}>Annuler</button>
-                                <button className="btn btn-light" type="button" onClick={submitMembership} style={{ minHeight: "auto", padding: "6px 12px", fontSize: "12px" }}>Enregistrer</button>
+                                <button className="btn btn-light" type="button" onClick={() => void submitMembership()} style={{ minHeight: "auto", padding: "6px 12px", fontSize: "12px" }}>Enregistrer</button>
                               </div>
                             )}
                           </td>
