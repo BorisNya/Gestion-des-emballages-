@@ -50,7 +50,6 @@ export function AppShell({
   onDismissError,
   onRetry,
   userRole,
-  userCompanyId,
 }: {
   page: PageName;
   email: string;
@@ -61,7 +60,6 @@ export function AppShell({
   onDismissError: () => void;
   onRetry: () => void;
   userRole?: string | null;
-  userCompanyId?: string | null;
 }) {
   return (
     <div className="app">
