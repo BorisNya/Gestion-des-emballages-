@@ -259,6 +259,10 @@ create or replace function public.rls_company_match(p_company_id uuid) returns b
   select p_company_id is not null and p_company_id=public.current_company_id()
 $$;
 
+drop policy if exists 'Authenticated users can view packaging items' on public.packaging_items;
+drop policy if exists 'Authenticated users can add packaging items' on public.packaging_items;
+drop policy if exists 'Authenticated users can view packaging movements' on public.packaging_movements;
+
 drop policy if exists 'company membership view' on public.companies;
 create policy 'company membership view' on public.companies for select to authenticated using (id=public.current_company_id());
 drop policy if exists 'membership view' on public.memberships;
