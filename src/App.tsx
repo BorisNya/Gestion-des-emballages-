@@ -1,5 +1,7 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePackagingController } from "./controllers/usePackagingController";
+import { fetchMemberships } from "./services/packagingService";
+import { PageName } from "./models/packaging";
 import { exportMovementsCsv } from "./views/Shared";
 import { AppShell } from "./views/AppShell";
 import { DashboardView } from "./views/DashboardView";
@@ -9,9 +11,51 @@ import { MovementDialog } from "./views/MovementDialog";
 import { MovementsView } from "./views/MovementsView";
 import { PackageDialog } from "./views/PackageDialog";
 import { ClosuresView, DebtsView, DepotsView, ValidationView } from "./views/BusinessViews";
+import { SuperAdminView } from "./views/SuperAdminView";
+import { PersonnelView } from "./views/PersonnelView";
+import { DgDashboardView } from "./views/DgDashboardView";
+import { ChefDepotView } from "./views/ChefDepotView";
+import { ResponsableEmballageView } from "./views/ResponsableEmballageView";
+import { ClientPortailView } from "./views/ClientPortailView";
+import { PartenairePortailView } from "./views/PartenairePortailView";
+
+type UserRole = "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE";
 
 export default function App() {
   const controller = usePackagingController();
+  const [userRole, setUserRole] = useState<UserRole | null>(null);
+  const [userCompanyId, setUserCompanyId] = useState<string | null>(null);
+
+  const loadRole = useCallback(async () => {
+    if (!controller.user) return;
+    try {
+      const memberships = await fetchMemberships();
+      const me = memberships.find((u) => u.user_id === controller.user?.id);
+      setUserRole(me ? me.role : null);
+      setUserCompanyId(me ? me.company_id : null);
+    } catch {
+      setUserRole(null);
+      setUserCompanyId(null);
+    }
+  }, [controller.user]);
+
+  useEffect(() => {
+    if (controller.user && userRole && controller.page === "dashboard") {
+      const defaultPage: Record<UserRole, PageName> = {
+        SUPER_ADMIN: "super-admin",
+        DG: "dg-dashboard",
+        CHEF_DEPOT: "chef-depot",
+        RESPONSABLE_EMBALLAGE: "responsable-emballage",
+        CLIENT: "client-portail",
+        PARTENAIRE: "partenaire-portail",
+      };
+      void controller.setPage(defaultPage[userRole]);
+    }
+  }, [controller.user, userRole, controller.page]);
+
+  useEffect(() => {
+    void loadRole();
+  }, [loadRole]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -65,6 +109,8 @@ export default function App() {
         onLogout={() => void controller.logout()}
         onDismissError={controller.clearDataError}
         onRetry={() => void controller.refresh()}
+        userRole={userRole ?? undefined}
+        userCompanyId={userCompanyId}
       >
         {controller.page === "dashboard" && (
           <DashboardView
@@ -108,6 +154,13 @@ export default function App() {
             onExport={() => exportMovementsCsv(controller.data.movements, controller.data.packages)}
           />
         )}
+        {controller.page === "super-admin" && <SuperAdminView />}
+        {controller.page === "personnel" && <PersonnelView companyId={userCompanyId ?? ""} userRole={userRole ?? "SUPER_ADMIN"} />}
+        {controller.page === "dg-dashboard" && <DgDashboardView companyId={userCompanyId ?? ""} />}
+        {controller.page === "chef-depot" && <ChefDepotView companyId={userCompanyId ?? ""} />}
+        {controller.page === "responsable-emballage" && <ResponsableEmballageView companyId={userCompanyId ?? ""} />}
+        {controller.page === "client-portail" && <ClientPortailView companyId={userCompanyId ?? ""} />}
+        {controller.page === "partenaire-portail" && <PartenairePortailView companyId={userCompanyId ?? ""} />}
         {controller.loading && <div className="loading-inline" role="status">Actualisation des donnÃ©esâ€¦</div>}
       </AppShell>
       {controller.movementOpen && (

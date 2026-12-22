@@ -172,3 +172,66 @@ export async function closeBusinessDay(depotId: string, businessDate: string) {
   const { error } = await getClient().rpc("close_business_day", { p_depot_id: depotId, p_business_date: businessDate });
   if (error) throw new Error(error.message);
 }
+
+export interface CompanyRow {
+  id: string;
+  name: string;
+  legal_name: string | null;
+  status: string;
+  timezone: string | null;
+  phone: string | null;
+  email: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MembershipRow {
+  id: string;
+  company_id: string;
+  user_id: string;
+  role: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE";
+  status: string;
+  created_at: string;
+}
+
+export async function fetchCompanies(): Promise<CompanyRow[]> {
+  const { data, error } = await getClient().from("companies").select("id,name,legal_name,status,timezone,phone,email,created_at,updated_at").order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function createCompany(name: string, legalName: string | null) {
+  const { error } = await getClient().from("companies").insert({ name, legal_name: legalName || null, status: "ACTIVE" });
+  if (error) throw new Error(error.message);
+}
+
+export async function updateCompany(companyId: string, updates: { name?: string; legal_name?: string | null; status?: string }) {
+  const { error } = await getClient().from("companies").update(updates).eq("id", companyId);
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteCompany(companyId: string) {
+  const { error } = await getClient().from("companies").delete().eq("id", companyId);
+  if (error) throw new Error(error.message);
+}
+
+export async function fetchMemberships(): Promise<MembershipRow[]> {
+  const { data, error } = await getClient().from("memberships").select("id,company_id,user_id,role,status,created_at").order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function createMembership(email: string, fullName: string | null, role: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE", companyId: string | null) {
+  const { error } = await getClient().from("memberships").insert({ company_id: companyId || null, user_id: email, role, status: "ACTIVE" });
+  if (error) throw new Error(error.message);
+}
+
+export async function updateMembership(membershipId: string, updates: { role?: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE"; status?: string }) {
+  const { error } = await getClient().from("memberships").update(updates).eq("id", membershipId);
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteMembership(membershipId: string) {
+  const { error } = await getClient().from("memberships").delete().eq("id", membershipId);
+  if (error) throw new Error(error.message);
+}

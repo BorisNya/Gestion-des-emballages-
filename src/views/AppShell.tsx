@@ -2,12 +2,42 @@ import type { ReactNode } from "react";
 import type { PageName } from "../models/packaging";
 import { PAGE_TITLES } from "../models/packaging";
 
-const navigation: { page: PageName; icon: string; label: string }[] = [
-  { page: "dashboard", icon: "â–¦", label: "Vue d'ensemble" },
-  { page: "stock", icon: "â–¤", label: "Mes emballages" },
-  { page: "movements", icon: "â‡„", label: "Mouvements" },
-  { page: "history", icon: "â—·", label: "Historique" },
-];
+const roleNavigation: Record<string, { page: PageName; icon: string; label: string }[]> = {
+  SUPER_ADMIN: [
+    { page: "dashboard", icon: "â–¦", label: "Vue d'ensemble" },
+    { page: "super-admin", icon: "â§", label: "Super Admin" },
+    { page: "personnel", icon: "â", label: "Personnel" },
+  ],
+  DG: [
+    { page: "dg-dashboard", icon: "â–¦", label: "Tableau de bord DG" },
+    { page: "stock", icon: "â–¤", label: "Mes emballages" },
+    { page: "movements", icon: "â‡„", label: "Mouvements" },
+    { page: "history", icon: "â—·", label: "Historique" },
+    { page: "depots", icon: "â­", label: "Dépôts" },
+    { page: "validation", icon: "â", label: "Validations" },
+    { page: "debts", icon: "â", label: "Dettes" },
+    { page: "closures", icon: "â", label: "Clôtures" },
+    { page: "personnel", icon: "â", label: "Personnel" },
+  ],
+  CHEF_DEPOT: [
+    { page: "chef-depot", icon: "â­", label: "Chef de Dépôt" },
+    { page: "stock", icon: "â–¤", label: "Mes emballages" },
+    { page: "movements", icon: "â‡„", label: "Mouvements" },
+    { page: "history", icon: "â—·", label: "Historique" },
+    { page: "depots", icon: "â­", label: "Dépôts" },
+  ],
+  RESPONSABLE_EMBALLAGE: [
+    { page: "responsable-emballage", icon: "📦", label: "Responsable Emballages" },
+    { page: "stock", icon: "â–¤", label: "Mes emballages" },
+    { page: "movements", icon: "â‡„", label: "Mouvements" },
+  ],
+  CLIENT: [
+    { page: "client-portail", icon: "👤", label: "Portail Client" },
+  ],
+  PARTENAIRE: [
+    { page: "partenaire-portail", icon: "🤝", label: "Portail Partenaire" },
+  ],
+};
 
 export function AppShell({
   page,
@@ -18,6 +48,8 @@ export function AppShell({
   onLogout,
   onDismissError,
   onRetry,
+  userRole,
+  userCompanyId,
 }: {
   page: PageName;
   email: string;
@@ -27,6 +59,8 @@ export function AppShell({
   onLogout: () => void;
   onDismissError: () => void;
   onRetry: () => void;
+  userRole?: string | null;
+  userCompanyId?: string | null;
 }) {
   return (
     <div className="app">
@@ -37,7 +71,7 @@ export function AppShell({
         </div>
         <div className="nav-label">Espace de travail</div>
         <nav className="nav" aria-label="Navigation principale">
-          {navigation.map((item) => (
+          {roleNavigation[userRole ?? ""]?.map((item) => (
             <button
               className={page === item.page ? "active" : ""}
               data-page={item.page}
@@ -60,7 +94,7 @@ export function AppShell({
             <div className="today">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
             <div className="user-chip">
               <div className="avatar">{email.charAt(0).toUpperCase() || "D"}</div>
-              <div><div className="user-name">{email}</div><div className="user-role">DÃ©pÃ´t partagÃ©</div></div>
+              <div><div className="user-name">{email}</div><div className="user-role">{userRole ? userRole.replace(/_/g, " ") : "Dépôt partagé"}</div></div>
               <button className="btn btn-light signout-btn" onClick={onLogout} type="button">DÃ©connexion</button>
             </div>
           </div>

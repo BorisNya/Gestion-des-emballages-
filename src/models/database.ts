@@ -83,6 +83,18 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["packaging_movements"]["Insert"]>;
         Relationships: [];
       };
+      companies: {
+        Row: { id: string; name: string; legal_name: string | null; status: string; timezone: string | null; phone: string | null; email: string | null; created_at: string; updated_at: string };
+        Insert: { id?: string; name: string; legal_name?: string | null; status?: string; timezone?: string | null; phone?: string | null; email?: string | null; created_at?: string; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["companies"]["Insert"]>;
+        Relationships: [];
+      };
+      memberships: {
+        Row: { id: string; company_id: string; user_id: string; role: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE"; status: string; created_at: string };
+        Insert: { id?: string; company_id: string; user_id: string; role?: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE"; status?: string; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["memberships"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
