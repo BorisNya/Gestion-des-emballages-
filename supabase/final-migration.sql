@@ -1,5 +1,30 @@
 create extension if not exists pgcrypto;
 
+create table if not exists public.packaging_items (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  unit text not null,
+  available integer not null default 0 check (available >= 0),
+  circulating integer not null default 0 check (circulating >= 0),
+  threshold integer not null default 0 check (threshold >= 0),
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists packaging_items_name_unique on public.packaging_items (lower(name));
+
+create table if not exists public.packaging_movements (
+  id uuid primary key default gen_random_uuid(),
+  type text not null,
+  package_id uuid not null references public.packaging_items(id),
+  quantity integer not null check (quantity > 0),
+  partner text,
+  movement_date date not null default current_date,
+  note text,
+  damage_source text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists packaging_movements_date_idx on public.packaging_movements (movement_date desc, created_at desc);
 create table if not exists public.companies (
   id uuid primary key default gen_random_uuid(), name text not null,
   legal_name text, status text not null default 'ACTIVE', timezone text not null default 'UTC',
