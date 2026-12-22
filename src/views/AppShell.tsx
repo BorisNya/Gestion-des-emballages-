@@ -4,10 +4,13 @@ import { PAGE_TITLES } from "../models/packaging";
 
 const roleNavigation: Record<string, { page: PageName; icon: string; label: string }[]> = {
   SUPER_ADMIN: [
-    { page: "dashboard", icon: "â–¦", label: "Vue d'ensemble" },
-    { page: "super-admin", icon: "â§", label: "Super Admin" },
-    { page: "create-user", icon: "â", label: "Créer un utilisateur" },
-    { page: "personnel", icon: "â", label: "Personnel" },
+    { page: "super-admin", icon: "👑", label: "Super Administrateur" },
+    { page: "create-user", icon: "➕", label: "Créer un utilisateur" },
+    { page: "personnel", icon: "👥", label: "Personnel" },
+  ],
+  SUPER_CTI: [
+    { page: "super-admin", icon: "👑", label: "Super Administrateur" },
+    { page: "create-user", icon: "➕", label: "Créer un utilisateur" },
   ],
   DG: [
     { page: "dg-dashboard", icon: "â–¦", label: "Tableau de bord DG" },

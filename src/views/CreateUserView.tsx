@@ -41,6 +41,8 @@ export function CreateUserView() {
     setSuccess("");
     setLoading(true);
     try {
+      const { data: superSession } = await supabase.auth.getSession();
+      const currentSession = superSession.session;
       const { data, error: authError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
@@ -48,6 +50,12 @@ export function CreateUserView() {
       if (authError) throw authError;
       if (!data.user) throw new Error("Impossible de créer l'utilisateur.");
 
+      if (currentSession?.access_token && currentSession.refresh_token) {
+        await supabase.auth.setSession({
+          access_token: currentSession.access_token,
+          refresh_token: currentSession.refresh_token,
+        });
+      }
       await createMembership(data.user.id, null, role, companyId || null);
 
       setSuccess("Utilisateur créé avec succès. Un email de confirmation a été envoyé.");

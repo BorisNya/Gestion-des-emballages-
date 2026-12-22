@@ -10,6 +10,7 @@ import {
   updateMembership,
 } from "../services/packagingService";
 import type { CompanyRow, MembershipRow } from "../services/packagingService";
+import { supabase } from "../services/supabaseClient";
 
 type Tab = "companies" | "members";
 
@@ -28,6 +29,7 @@ export function SuperAdminView() {
   const [tab, setTab] = useState<Tab>("companies");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -57,6 +59,10 @@ export function SuperAdminView() {
   const [memberRole, setMemberRole] = useState<"SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE">("DG");
   const [memberStatus, setMemberStatus] = useState("ACTIVE");
   const [editingMembershipId, setEditingMembershipId] = useState<string | null>(null);
+  const [dgName, setDgName] = useState("");
+  const [dgEmail, setDgEmail] = useState("");
+  const [dgPassword, setDgPassword] = useState("");
+  const [dgCompanyId, setDgCompanyId] = useState("");
 
   async function submitCompany(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
@@ -94,6 +100,56 @@ export function SuperAdminView() {
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function submitDg(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!dgCompanyId) {
+      setError("Sélectionnez la société à laquelle rattacher le DG.");
+      return;
+    }
+    if (!supabase) {
+      setError("Configuration Supabase absente.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { data: superSession } = await supabase.auth.getSession();
+      const currentSession = superSession.session;
+
+      const { data, error: authError } = await supabase.auth.signUp({
+        email: dgEmail.trim(),
+        password: dgPassword,
+        options: {
+          data: { full_name: dgName.trim() },
+        },
+      });
+      if (authError) throw authError;
+      if (!data.user) throw new Error("Impossible de créer le compte du DG.");
+
+      if (currentSession?.access_token && currentSession.refresh_token) {
+        await supabase.auth.setSession({
+          access_token: currentSession.access_token,
+          refresh_token: currentSession.refresh_token,
+        });
+      }
+      await createMembership(data.user.id, dgName.trim(), "DG", dgCompanyId);
+
+      setSuccess("Compte DG créé et rattaché à la société.");
+      setDgName("");
+      setDgEmail("");
+      setDgPassword("");
+      setDgCompanyId("");
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -142,6 +198,7 @@ export function SuperAdminView() {
   return (
     <section>
       {error && <div className="auth-status show error data-error" role="alert">{error}<button className="text-link" onClick={() => setError("")} type="button">×</button></div>}
+      {success && <div className="auth-status show success" role="status">{success}<button className="text-link" onClick={() => setSuccess("")} type="button">×</button></div>}
       <div className="welcome">
         <div>
           <div className="eyebrow">Administration SaaS</div>
@@ -258,8 +315,48 @@ export function SuperAdminView() {
           <section className="panel">
             <div className="panel-head">
               <div>
-                <h3 className="panel-title">Gestion des membres et DG</h3>
-                <div className="panel-subtitle">Créez, modifiez, suspendez ou supprimez les appartenances utilisateurs aux sociétés.</div>
+                <h3 className="panel-title">Création du Directeur Général</h3>
+                <div className="panel-subtitle">Créez un compte DG et rattachez-le automatiquement à une société.</div>
+              </div>
+            </div>
+            <form className="form" onSubmit={submitDg}>
+              <div className="form-row">
+                <div className="field">
+                  <label htmlFor="dgName">Nom complet</label>
+                  <input id="dgName" value={dgName} onChange={(e) => setDgName(e.target.value)} required placeholder="Nom du Directeur Général" />
+                </div>
+                <div className="field">
+                  <label htmlFor="dgEmail">Adresse e-mail</label>
+                  <input id="dgEmail" type="email" value={dgEmail} onChange={(e) => setDgEmail(e.target.value)} required placeholder="dg@societe.com" />
+                </div>
+              </div>
+              <div className="form-row">
+                <div className="field">
+                  <label htmlFor="dgPassword">Mot de passe temporaire</label>
+                  <input id="dgPassword" type="password" autoComplete="new-password" value={dgPassword} onChange={(e) => setDgPassword(e.target.value)} required minLength={8} />
+                </div>
+                <div className="field">
+                  <label htmlFor="dgCompany">Société</label>
+                  <select id="dgCompany" value={dgCompanyId} onChange={(e) => setDgCompanyId(e.target.value)} required>
+                    <option value="">— Sélectionner une société —</option>
+                    {companies.map((company) => (
+                      <option key={company.id} value={company.id}>{company.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="form-actions">
+                <button className="btn btn-light" type="button" onClick={() => { setDgName(""); setDgEmail(""); setDgPassword(""); setDgCompanyId(""); }}>Réinitialiser</button>
+                <button className="btn btn-primary" type="submit" disabled={loading || !dgCompanyId}>{loading ? "Création…" : "Créer le compte DG"}</button>
+              </div>
+            </form>
+          </section>
+
+          <section className="panel" style={{ marginTop: 20 }}>
+            <div className="panel-head">
+              <div>
+                <h3 className="panel-title">Gestion des appartenances</h3>
+                <div className="panel-subtitle">Modifiez les rôles ou suspendez les comptes existants.</div>
               </div>
             </div>
             <form className="form" onSubmit={submitMembership}>
