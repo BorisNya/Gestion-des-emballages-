@@ -25,7 +25,23 @@ export default function App() {
   }, [controller.setMovementOpen, controller.setPackageOpen]);
 
   if (controller.authLoading) {
-    return <div className="loading-screen" role="status">Connexion Ã  Supabaseâ€¦</div>;
+    return (
+      <section className="auth-screen" role="status" aria-label="Authentification en cours">
+        <div className="auth-card">
+          <div className="auth-brand">
+            <div className="brand-mark">E</div>
+            <div><div className="brand-name auth-brand-name">Emballages</div><div className="brand-caption">Gestion de dépôt</div></div>
+          </div>
+          <div className="eyebrow">Accès sécurisé</div>
+          <h1>Connexion au dépôt</h1>
+          <p className="subtitle">Vérification de votre session…</p>
+          <div className="skeleton" style={{ height: 10px, marginTop: 20, width: "70%" }} />
+          <div className="skeleton" style={{ height: 10px, marginTop: 12, width: "55%" }} />
+          <div className="skeleton" style={{ height: 40px, marginTop: 16, width: "100%", borderRadius: 8px }} />
+          <div className="skeleton" style={{ height: 40px, marginTop: 12, width: "100%", borderRadius: 8px }} />
+        </div>
+      </section>
+    );
   }
 
   if (!controller.user) {
