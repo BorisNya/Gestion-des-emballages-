@@ -12,7 +12,9 @@ import { MovementsView } from "./views/MovementsView";
 import { PackageDialog } from "./views/PackageDialog";
 import { ClosuresView, DebtsView, DepotsView, ValidationView } from "./views/BusinessViews";
 import { SuperAdminView } from "./views/SuperAdminView";
+import { CreateUserView } from "./views/CreateUserView";
 import { PersonnelView } from "./views/PersonnelView";
+import { CreateUserView } from "./views/CreateUserView";
 import { DgDashboardView } from "./views/DgDashboardView";
 import { ChefDepotView } from "./views/ChefDepotView";
 import { ResponsableEmballageView } from "./views/ResponsableEmballageView";
@@ -155,6 +157,7 @@ export default function App() {
           />
         )}
         {controller.page === "super-admin" && <SuperAdminView />}
+        {controller.page === "create-user" && <CreateUserView />}
         {controller.page === "personnel" && <PersonnelView companyId={userCompanyId ?? ""} userRole={userRole ?? "SUPER_ADMIN"} />}
         {controller.page === "dg-dashboard" && <DgDashboardView companyId={userCompanyId ?? ""} />}
         {controller.page === "chef-depot" && <ChefDepotView companyId={userCompanyId ?? ""} />}

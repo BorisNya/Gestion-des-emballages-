@@ -6,6 +6,7 @@ const roleNavigation: Record<string, { page: PageName; icon: string; label: stri
   SUPER_ADMIN: [
     { page: "dashboard", icon: "â–¦", label: "Vue d'ensemble" },
     { page: "super-admin", icon: "â§", label: "Super Admin" },
+    { page: "create-user", icon: "â", label: "Créer un utilisateur" },
     { page: "personnel", icon: "â", label: "Personnel" },
   ],
   DG: [

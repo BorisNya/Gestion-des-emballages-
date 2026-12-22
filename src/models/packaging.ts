@@ -7,7 +7,7 @@ export const MOVEMENT_TYPES = [
 
 export type MovementType = (typeof MOVEMENT_TYPES)[number];
 export type DamageSource = "available" | "circulating";
-export type PageName = "dashboard" | "stock" | "movements" | "history" | "depots" | "validation" | "debts" | "closures" | "super-admin" | "personnel" | "dg-dashboard" | "chef-depot" | "responsable-emballage" | "client-portail" | "partenaire-portail";
+export type PageName = "dashboard" | "stock" | "movements" | "history" | "depots" | "validation" | "debts" | "closures" | "super-admin" | "personnel" | "dg-dashboard" | "chef-depot" | "responsable-emballage" | "client-portail" | "partenaire-portail" | "create-user";
 
 export interface PackagingItem {
   id: string;
@@ -69,6 +69,7 @@ export const PAGE_TITLES: Record<PageName, string> = {
   "responsable-emballage": "Responsable Emballages",
   "client-portail": "Portail Client",
   "partenaire-portail": "Portail Partenaire",
+  "create-user": "Créer un utilisateur",
 };
 
 export const EMPTY_PACKAGING_DATA: PackagingData = {
