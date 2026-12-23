@@ -754,6 +754,40 @@ begin
 end;
 $$;
 
+create or replace function public.create_membership_for_user(
+  p_user_id uuid,
+  p_role text,
+  p_company_id uuid
+)
+returns uuid
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+declare v_membership_id uuid;
+begin
+  if public.current_role() <> 'SUPER_ADMIN' then
+    raise exception 'Permission super administrateur requise';
+  end if;
+  if p_role in ('SUPER_ADMIN','SUPER_CTI') then
+    raise exception 'Création des rôles super administrateur interdite';
+  end if;
+  if not exists(select 1 from auth.users where id=p_user_id) then
+    raise exception 'Utilisateur introuvable';
+  end if;
+  if not exists(select 1 from public.companies where id=p_company_id) then
+    raise exception 'Société introuvable';
+  end if;
+
+  insert into public.memberships(company_id,user_id,role,status)
+  values(p_company_id,p_user_id,p_role,'ACTIVE')
+  on conflict(company_id,user_id) do update
+    set role=excluded.role,status='ACTIVE'
+  returning id into v_membership_id;
+  return v_membership_id;
+end;
+$$;
+
 create or replace function public.create_company(
   p_name text,
   p_legal_name text default null
@@ -929,6 +963,7 @@ grant execute on function public.validate_packaging_movement(uuid,text,text) to 
 grant execute on function public.settle_debt_account(uuid,numeric,text) to authenticated;
 grant execute on function public.close_business_day(uuid,date) to authenticated;
 grant execute on function public.create_membership_by_email(text,text,uuid) to authenticated;
+grant execute on function public.create_membership_for_user(uuid,text,uuid) to authenticated;
 
 do $$
 begin

@@ -257,6 +257,16 @@ export async function createMembership(email: string, _fullName: string | null, 
   });
   if (error) throw new Error(error.message);
 }
+
+export async function createMembershipForUser(userId: string, role: "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE", companyId: string) {
+  if (!companyId) throw new Error("Sélectionnez une société avant d'ajouter un membre.");
+  const { error } = await getClient().rpc("create_membership_for_user", {
+    p_user_id: userId,
+    p_role: role,
+    p_company_id: companyId,
+  });
+  if (error) throw new Error(error.message);
+}
 export async function updateMembership(membershipId: string, updates: { role?: "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE"; status?: string }) {
   const { error } = await getClient().from("memberships").update(updates).eq("id", membershipId);
   if (error) throw new Error(error.message);

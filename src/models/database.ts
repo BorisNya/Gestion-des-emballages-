@@ -117,6 +117,10 @@ export interface Database {
         Args: { p_email: string; p_role: string; p_company_id: string };
         Returns: string;
       };
+      create_membership_for_user: {
+        Args: { p_user_id: string; p_role: string; p_company_id: string };
+        Returns: string;
+      };
       record_packaging_movement: {
         Args: {
           p_type: MovementType;

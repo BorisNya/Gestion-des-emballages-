@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   createCompany,
-  createMembership,
+  createMembershipForUser,
   deleteCompany,
   deleteMembership,
   fetchCompanies,
@@ -108,7 +108,11 @@ export function SuperAdminView() {
       if (editingMembershipId) {
         await updateMembership(editingMembershipId, { role: memberRole, status: memberStatus });
       } else {
-        await createMembership(memberUserId.trim(), null, memberRole, memberCompanyId.trim() || null);
+        await createMembershipForUser(
+          memberUserId.trim(),
+          memberRole as "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE",
+          memberCompanyId.trim(),
+        );
       }
       setMemberUserId("");
       setMemberCompanyId("");
@@ -165,7 +169,7 @@ export function SuperAdminView() {
           refresh_token: currentSession.refresh_token,
         });
       }
-      await createMembership(data.user.id, dgName.trim(), "DG", dgCompanyId);
+      await createMembershipForUser(data.user.id, "DG", dgCompanyId);
 
       setSuccess("Compte DG créé et rattaché à la société.");
       setDgName("");
