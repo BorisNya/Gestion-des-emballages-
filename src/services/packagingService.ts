@@ -201,8 +201,16 @@ export async function fetchCompanies(): Promise<CompanyRow[]> {
 }
 
 export async function createCompany(name: string, legalName: string | null) {
-  const { error } = await getClient().from("companies").insert({ name, legal_name: legalName || null, status: "ACTIVE" });
-  if (error) throw new Error(error.message);
+  const { error } = await getClient().rpc("create_company", {
+    p_name: name.trim(),
+    p_legal_name: legalName?.trim() || null,
+  });
+  if (error) {
+    if (error.message.includes("Permission super administrateur requise")) {
+      throw new Error("Accès refusé : votre compte n’est pas identifié comme Super Administrateur.");
+    }
+    throw new Error(error.message);
+  }
 }
 
 export async function updateCompany(companyId: string, updates: { name?: string; legal_name?: string | null; status?: string }) {

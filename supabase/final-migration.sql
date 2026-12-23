@@ -754,6 +754,30 @@ begin
 end;
 $$;
 
+create or replace function public.create_company(
+  p_name text,
+  p_legal_name text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+declare v_company_id uuid;
+begin
+  if public.current_role() <> 'SUPER_ADMIN' then
+    raise exception 'Permission super administrateur requise';
+  end if;
+  if nullif(trim(p_name),'') is null then
+    raise exception 'Nom de société requis';
+  end if;
+  insert into public.companies(name,legal_name,status)
+  values(trim(p_name),nullif(trim(coalesce(p_legal_name,'')),''),'ACTIVE')
+  returning id into v_company_id;
+  return v_company_id;
+end;
+$$;
+
 alter table public.companies enable row level security;
 alter table public.memberships enable row level security;
 alter table public.depots enable row level security;
@@ -880,6 +904,7 @@ grant select,insert,update,delete on public.idempotency_keys to authenticated;
 revoke insert,update,delete on public.packaging_movements from authenticated;
 
 grant execute on function public.bootstrap_tenant(text) to authenticated;
+grant execute on function public.create_company(text,text) to authenticated;
 grant execute on function public.record_packaging_movement(text,uuid,integer,text,date,text,text) to authenticated;
 grant execute on function public.submit_packaging_movement(text,uuid,uuid,uuid,numeric,date,text) to authenticated;
 grant execute on function public.validate_packaging_movement(uuid,text,text) to authenticated;
