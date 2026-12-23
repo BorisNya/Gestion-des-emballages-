@@ -126,6 +126,15 @@ export function SuperAdminView() {
     setError("");
     setSuccess("");
 
+    const normalizedEmail = dgEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError("Saisissez une adresse e-mail valide.");
+      return;
+    }
+    if (dgPassword.length < 8) {
+      setError("Le mot de passe temporaire doit contenir au moins 8 caractères.");
+      return;
+    }
     if (!dgCompanyId) {
       setError("Sélectionnez la société à laquelle rattacher le DG.");
       return;
@@ -141,7 +150,7 @@ export function SuperAdminView() {
       const currentSession = superSession.session;
 
       const { data, error: authError } = await supabase.auth.signUp({
-        email: dgEmail.trim(),
+        email: normalizedEmail,
         password: dgPassword,
         options: {
           data: { full_name: dgName.trim() },

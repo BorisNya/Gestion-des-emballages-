@@ -98,6 +98,9 @@ export function movementErrorMessage(error: unknown): string {
   if (error.message.includes("Invalid login credentials")) {
     return "Adresse e-mail ou mot de passe incorrect.";
   }
+  if (/email address .* is invalid/i.test(error.message) || error.message.toLowerCase().includes("email_address_invalid")) {
+    return "Cette adresse e-mail est refusée par Supabase Auth. Vérifiez sa syntaxe et les paramètres Auth (Email/SMTP) du projet.";
+  }
   if (error.message.includes("Failed to fetch")) {
     return "Connexion à Supabase impossible. Vérifiez votre Internet et la configuration.";
   }
