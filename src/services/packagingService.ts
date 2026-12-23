@@ -221,6 +221,18 @@ export async function fetchMemberships(): Promise<MembershipRow[]> {
   return data ?? [];
 }
 
+export async function fetchCurrentRole(): Promise<MembershipRow["role"] | null> {
+  const { data, error } = await getClient().rpc("current_role");
+  if (error) throw new Error(error.message);
+  return (data as MembershipRow["role"] | null) ?? null;
+}
+
+export async function fetchCurrentCompanyId(): Promise<string | null> {
+  const { data, error } = await getClient().rpc("current_company_id");
+  if (error) throw new Error(error.message);
+  return (data as string | null) ?? null;
+}
+
 export async function createMembership(email: string, _fullName: string | null, role: "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE", companyId: string | null) {
   if (!companyId) throw new Error("Sélectionnez une société avant d'ajouter un membre.");
   const { error } = await getClient().rpc("create_membership_by_email", {

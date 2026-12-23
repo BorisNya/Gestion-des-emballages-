@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePackagingController } from "./controllers/usePackagingController";
-import { fetchMemberships } from "./services/packagingService";
+import {
+  fetchCurrentCompanyId,
+  fetchCurrentRole,
+  fetchMemberships,
+} from "./services/packagingService";
 import type { PageName } from "./models/packaging";
 import { exportMovementsCsv } from "./views/Shared";
 import { AppShell } from "./views/AppShell";
@@ -30,6 +34,15 @@ export default function App() {
   const loadRole = useCallback(async () => {
     if (!controller.user) return;
     try {
+      const [role, companyId] = await Promise.all([
+        fetchCurrentRole(),
+        fetchCurrentCompanyId(),
+      ]);
+      if (role) {
+        setUserRole(role);
+        setUserCompanyId(companyId);
+        return;
+      }
       const memberships = await fetchMemberships();
       const me = memberships.find((u) => u.user_id === controller.user?.id);
       setUserRole(me ? me.role : null);

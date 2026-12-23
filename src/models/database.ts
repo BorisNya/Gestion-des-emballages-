@@ -99,6 +99,8 @@ export interface Database {
     Views: Record<string, never>;
     Functions: {
       bootstrap_tenant: { Args: { p_company_name?: string }; Returns: string };
+      current_role: { Args: Record<string, never>; Returns: string };
+      current_company_id: { Args: Record<string, never>; Returns: string };
       submit_packaging_movement: { Args: { p_idempotency_key: string; p_source_depot: string | null; p_destination_depot: string | null; p_item_id: string; p_quantity: number; p_movement_date?: string; p_reason?: string | null }; Returns: string };
       validate_packaging_movement: { Args: { p_movement_id: string; p_decision: "VALIDÉ" | "REFUSÉ"; p_reason?: string | null }; Returns: unknown };
       settle_debt_account: {
