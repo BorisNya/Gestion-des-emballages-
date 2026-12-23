@@ -787,7 +787,7 @@ as $$
 begin
   if public.current_role() <> 'SUPER_ADMIN' then
     raise exception 'Permission super administrateur requise';
-  end;
+  end if;
   return query
   select *
   from public.companies
