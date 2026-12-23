@@ -13,12 +13,16 @@ import type { CompanyRow, MembershipRow } from "../services/packagingService";
 import { supabase } from "../services/supabaseClient";
 
 type Tab = "companies" | "members";
+type AdminRole = "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE";
 
-const ROLES: { value: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE"; label: string }[] = [
+const ROLES: { value: AdminRole; label: string }[] = [
   { value: "SUPER_ADMIN", label: "Super Utilisateur" },
+  { value: "SUPER_CTI", label: "Super administrateur CTI" },
   { value: "DG", label: "Directeur Général" },
   { value: "CHEF_DEPOT", label: "Chef de Dépôt" },
+  { value: "RESPONSABLE_DEPOT", label: "Responsable de dépôt" },
   { value: "RESPONSABLE_EMBALLAGE", label: "Responsable des Emballages" },
+  { value: "GESTIONNAIRE", label: "Gestionnaire" },
   { value: "CLIENT", label: "Client" },
   { value: "PARTENAIRE", label: "Partenaire" },
 ];
