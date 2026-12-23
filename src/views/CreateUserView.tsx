@@ -3,11 +3,9 @@ import { supabase } from "../services/supabaseClient";
 import { createMembership, fetchCompanies } from "../services/packagingService";
 import type { CompanyRow } from "../services/packagingService";
 
-type CreateRole = "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE";
+type CreateRole = "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE";
 
 const ROLES: { value: CreateRole; label: string }[] = [
-  { value: "SUPER_ADMIN", label: "Super Utilisateur" },
-  { value: "SUPER_CTI", label: "Super administrateur CTI" },
   { value: "DG", label: "Directeur Général" },
   { value: "CHEF_DEPOT", label: "Chef de Dépôt" },
   { value: "RESPONSABLE_DEPOT", label: "Responsable de dépôt" },
@@ -110,7 +108,7 @@ export function CreateUserView() {
           <div className="form-row">
             <div className="field">
               <label htmlFor="createUserRole">Rôle</label>
-              <select id="createUserRole" value={role} onChange={(e) => setRole(e.target.value as "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE")}>
+              <select id="createUserRole" value={role} onChange={(e) => setRole(e.target.value as CreateRole)}>
                 {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
               </select>
             </div>

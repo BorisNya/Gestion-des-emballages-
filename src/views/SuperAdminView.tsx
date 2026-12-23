@@ -13,11 +13,9 @@ import type { CompanyRow, MembershipRow } from "../services/packagingService";
 import { supabase } from "../services/supabaseClient";
 
 type Tab = "companies" | "members";
-type AdminRole = "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE";
+type AdminRole = "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE";
 
 const ROLES: { value: AdminRole; label: string }[] = [
-  { value: "SUPER_ADMIN", label: "Super Utilisateur" },
-  { value: "SUPER_CTI", label: "Super administrateur CTI" },
   { value: "DG", label: "Directeur Général" },
   { value: "CHEF_DEPOT", label: "Chef de Dépôt" },
   { value: "RESPONSABLE_DEPOT", label: "Responsable de dépôt" },
@@ -71,11 +69,18 @@ export function SuperAdminView() {
   async function submitCompany(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     setError("");
+    setSuccess("");
+    if (!companyName.trim()) {
+      setError("Saisissez le nom de la société.");
+      return;
+    }
+    setLoading(true);
     try {
       if (editingCompanyId) {
         await updateCompany(editingCompanyId, { name: companyName.trim(), legal_name: companyLegalName.trim() || null, status: companyStatus });
       } else {
         await createCompany(companyName.trim(), companyLegalName.trim() || null);
+        setSuccess("Société créée avec succès.");
       }
       setCompanyName("");
       setCompanyLegalName("");
@@ -84,6 +89,8 @@ export function SuperAdminView() {
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
     }
   }
 

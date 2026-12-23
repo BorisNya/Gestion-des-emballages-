@@ -74,6 +74,25 @@ begin
 end;
 $$;
 
+create or replace function public.prevent_super_role_assignment()
+returns trigger
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+begin
+  if auth.uid() is not null and new.role in ('SUPER_ADMIN','SUPER_CTI') then
+    raise exception 'Création ou promotion vers un rôle super administrateur interdite';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists prevent_super_role_assignment on public.memberships;
+create trigger prevent_super_role_assignment
+before insert or update of role on public.memberships
+for each row execute function public.prevent_super_role_assignment();
+
 create table if not exists public.depots (
   id uuid primary key default gen_random_uuid(),
   company_id uuid not null references public.companies(id),
@@ -712,6 +731,9 @@ declare v_user_id uuid; v_membership_id uuid;
 begin
   if public.current_role()<> 'SUPER_ADMIN' then
     raise exception 'Permission super administrateur requise';
+  end if;
+  if p_role in ('SUPER_ADMIN','SUPER_CTI') then
+    raise exception 'Création des rôles super administrateur interdite';
   end if;
   if nullif(trim(p_email),'') is null then raise exception 'Email requis'; end if;
   if not exists(select 1 from public.companies where id=p_company_id) then
