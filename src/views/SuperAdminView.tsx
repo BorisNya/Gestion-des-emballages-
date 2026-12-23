@@ -3,13 +3,17 @@ import {
   createCompany,
   createMembershipForUser,
   deleteCompany,
+  deleteCompanyCompletely,
   deleteMembership,
   fetchCompanies,
+  fetchCompanyOverviews,
+  fetchCompanyUserEmails,
   fetchMemberships,
+  resetCompanyData,
   updateCompany,
   updateMembership,
 } from "../services/packagingService";
-import type { CompanyRow, MembershipRow } from "../services/packagingService";
+import type { CompanyOverview, CompanyRow, MembershipRow } from "../services/packagingService";
 import { supabase } from "../services/supabaseClient";
 
 type Tab = "companies" | "members";
@@ -27,6 +31,7 @@ const ROLES: { value: AdminRole; label: string }[] = [
 
 export function SuperAdminView() {
   const [companies, setCompanies] = useState<CompanyRow[]>([]);
+  const [companyOverviews, setCompanyOverviews] = useState<CompanyOverview[]>([]);
   const [memberships, setMemberships] = useState<MembershipRow[]>([]);
   const [tab, setTab] = useState<Tab>("companies");
   const [loading, setLoading] = useState(false);
@@ -43,8 +48,12 @@ export function SuperAdminView() {
       const membershipsResult = await fetchMemberships()
         .then((value) => ({ value, error: null }))
         .catch((error: unknown) => ({ value: [] as MembershipRow[], error }));
+      const overviewsResult = await fetchCompanyOverviews()
+        .then((value) => ({ value, error: null }))
+        .catch((error: unknown) => ({ value: [] as CompanyOverview[], error }));
       setCompanies(companiesResult.value);
       setMemberships(membershipsResult.value);
+      setCompanyOverviews(overviewsResult.value);
       if (companiesResult.error) throw companiesResult.error;
       if (membershipsResult.error) throw membershipsResult.error;
     } catch (e) {
@@ -205,15 +214,73 @@ export function SuperAdminView() {
   }
 
   async function removeCompany(id: string) {
-    if (!window.confirm("Supprimer cette société ? Cette action est irréversible.")) return;
-    setError("");
-    try {
-      await deleteCompany(id);
-      await load();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
+if (!window.confirm("Supprimer cette société ? Cette action est irréversible.")) return;
+setError("");
+try {
+  await deleteCompany(id);
+  await load();
+} catch (e) {
+  setError(e instanceof Error ? e.message : String(e));
+}
+
+async function resetCompany(id: string, name: string) {
+  if (!window.confirm(`Réinitialiser toutes les données opérationnelles de « ${name} » ? Cette action est irréversible.`)) return;
+  setError("");
+  setSuccess("");
+  setLoading(true);
+  try {
+    await resetCompanyData(id);
+    setSuccess(`Les données opérationnelles de « ${name} » ont été réinitialisées.`);
+    await load();
+  } catch (e) {
+    setError(e instanceof Error ? e.message : String(e));
+  } finally {
+    setLoading(false);
   }
+}
+
+async function removeCompanyCompletely(id: string, name: string) {
+  if (!window.confirm(`Supprimer définitivement la société « ${name} », ses utilisateurs rattachés et toutes ses données ? Cette action est irréversible.`)) return;
+  setError("");
+  setSuccess("");
+  setLoading(true);
+  try {
+    await deleteCompanyCompletely(id);
+    setSuccess(`La société « ${name} » a été supprimée.`);
+    await load();
+  } catch (e) {
+    setError(e instanceof Error ? e.message : String(e));
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function resetCompanyPasswords(id: string, name: string) {
+  if (!supabase) {
+    setError("Configuration Supabase absente.");
+    return;
+  }
+  if (!window.confirm(`Envoyer un lien de réinitialisation à tous les utilisateurs actifs de « ${name} » ?`)) return;
+  setError("");
+  setSuccess("");
+  setLoading(true);
+  try {
+    const users = await fetchCompanyUserEmails(id);
+    if (!users.length) throw new Error("Aucun utilisateur actif n’est rattaché à cette société.");
+    for (const user of users) {
+      const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
+        redirectTo: `${window.location.origin}/`,
+      });
+      if (error) throw error;
+    }
+    setSuccess(`Un lien de réinitialisation a été envoyé à ${users.length} utilisateur(s).`);
+  } catch (e) {
+    setError(e instanceof Error ? e.message : String(e));
+  } finally {
+    setLoading(false);
+  }
+}
+
 
   async function removeMembership(id: string) {
     if (!window.confirm("Supprimer cette appartenance ? Cette action est irréversible.")) return;
@@ -247,6 +314,24 @@ export function SuperAdminView() {
 
       {tab === "companies" && (
         <>
+          <section className="form-row" style={{ marginBottom: 20 }}>
+            <div className="panel" style={{ padding: 16 }}>
+              <div className="eyebrow">Sociétés</div>
+              <h2 style={{ margin: "6px 0 0" }}>{companies.length}</h2>
+            </div>
+            <div className="panel" style={{ padding: 16 }}>
+              <div className="eyebrow">Actives</div>
+              <h2 style={{ margin: "6px 0 0" }}>{companies.filter((company) => company.status === "ACTIVE").length}</h2>
+            </div>
+            <div className="panel" style={{ padding: 16 }}>
+              <div className="eyebrow">Utilisateurs</div>
+              <h2 style={{ margin: "6px 0 0" }}>{companyOverviews.reduce((total, company) => total + company.member_count, 0)}</h2>
+            </div>
+            <div className="panel" style={{ padding: 16 }}>
+              <div className="eyebrow">Dépôts</div>
+              <h2 style={{ margin: "6px 0 0" }}>{companyOverviews.reduce((total, company) => total + company.depot_count, 0)}</h2>
+            </div>
+          </section>
           <section className="panel">
             <div className="panel-head">
               <div>
@@ -285,14 +370,20 @@ export function SuperAdminView() {
                       <th>Société</th>
                       <th>Dénomination légale</th>
                       <th>Statut</th>
+                      <th>Utilisateurs</th>
+                      <th>Dépôts</th>
+                      <th>Mouvements</th>
                       <th>Créée le</th>
                       <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {loading ? (
-                      <tr><td colSpan={5}><div className="empty-state">Chargement…</div></td></tr>
+                      <tr><td colSpan={8}><div className="empty-state">Chargement…</div></td></tr>
                     ) : companies.length ? companies.map((c) => (
+                      (() => {
+                        const overview = companyOverviews.find((item) => item.id === c.id);
+                        return (
                       <tr key={c.id}>
                         <td>
                           <div className="item-name">{c.name}</div>
@@ -318,20 +409,27 @@ export function SuperAdminView() {
                             </button>
                           ) : null}
                         </td>
+                        <td>{overview?.member_count ?? 0}</td>
+                        <td>{overview?.depot_count ?? 0}</td>
+                        <td>{overview?.movement_count ?? 0}</td>
                         <td>{new Date(c.created_at).toLocaleDateString("fr-FR")}</td>
                         <td>
                           {!editingCompanyId ? (
                             <>
                               <button className="btn btn-light" type="button" onClick={() => { setCompanyName(c.name); setCompanyLegalName(c.legal_name ?? ""); setCompanyStatus(c.status); setEditingCompanyId(c.id); }} style={{ marginRight: 6, minHeight: "auto", padding: "4px 10px", fontSize: "11px" }}>Modifier</button>
-                              <button className="btn btn-light" type="button" onClick={() => removeCompany(c.id)} style={{ minHeight: "auto", padding: "4px 10px", fontSize: "11px" }}>Supprimer</button>
+                              <button className="btn btn-light" type="button" onClick={() => void resetCompany(c.id, c.name)} style={{ marginRight: 6, minHeight: "auto", padding: "4px 10px", fontSize: "11px" }}>Réinitialiser données</button>
+                              <button className="btn btn-light" type="button" onClick={() => void resetCompanyPasswords(c.id, c.name)} style={{ marginRight: 6, minHeight: "auto", padding: "4px 10px", fontSize: "11px" }}>Réinitialiser mots de passe</button>
+                              <button className="btn btn-light" type="button" onClick={() => void removeCompanyCompletely(c.id, c.name)} style={{ minHeight: "auto", padding: "4px 10px", fontSize: "11px" }}>Supprimer</button>
                             </>
                           ) : (
                             <button className="btn btn-light" type="button" onClick={() => { setEditingCompanyId(null); }} style={{ minHeight: "auto", padding: "4px 10px", fontSize: "11px" }}>Annuler</button>
                           )}
                         </td>
                       </tr>
+                        );
+                      })()
                     )) : (
-                      <tr><td colSpan={5}><div className="empty-state">Aucune société configurée. Ajoutez votre première société ci-dessus.</div></td></tr>
+                      <tr><td colSpan={8}><div className="empty-state">Aucune société configurée. Ajoutez votre première société ci-dessus.</div></td></tr>
                     )}
                   </tbody>
                 </table>

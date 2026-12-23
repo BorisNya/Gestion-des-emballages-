@@ -1,0 +1,65 @@
+{
+  "input_name": "JavaScript/TypeScript dependency updates",
+  "analysis_method": "npm-check-updates",
+  "status": "success",
+  "result": {
+    "finding": "8 dependency update(s) available",
+    "confidence": "high",
+    "evidence": [
+      "C:\\Users\\HP\\Desktop\\testgit\\.github\\modernize\\.memory\\runs\\20261223081157\\javascript\\js-assessment-report.md"
+    ],
+    "values": [
+      {
+        "category": "Updates",
+        "package": "@supabase/supabase-js",
+        "current": "^2.57.0",
+        "latest": "^2.121.0"
+      },
+      {
+        "category": "Updates",
+        "package": "@types/react",
+        "current": "^19.1.12",
+        "latest": "^19.3.4"
+      },
+      {
+        "category": "Updates",
+        "package": "@types/react-dom",
+        "current": "^19.1.9",
+        "latest": "^19.3.0"
+      },
+      {
+        "category": "Updates",
+        "package": "react",
+        "current": "^19.1.1",
+        "latest": "^19.3.1"
+      },
+      {
+        "category": "Updates",
+        "package": "react-dom",
+        "current": "^19.1.1",
+        "latest": "^19.3.1"
+      },
+      {
+        "category": "Updates",
+        "package": "@vitejs/plugin-react",
+        "current": "^5.0.2",
+        "latest": "^6.4.0"
+      },
+      {
+        "category": "Updates",
+        "package": "typescript",
+        "current": "~5.9.2",
+        "latest": "~7.1.2"
+      },
+      {
+        "category": "Updates",
+        "package": "vite",
+        "current": "^7.1.5",
+        "latest": "^8.4.5"
+      }
+    ]
+  },
+  "execution_time_seconds": 0,
+  "timestamp": "2026-12-23T08:13:54.890Z",
+  "run_id": "20261223081157"
+}

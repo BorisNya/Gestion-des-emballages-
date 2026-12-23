@@ -805,6 +805,103 @@ begin
 end;
 $$;
 
+create or replace function public.list_company_overviews()
+returns json
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+begin
+  if public.current_role() <> 'SUPER_ADMIN' then
+    raise exception 'Permission super administrateur requise';
+  end if;
+
+  return (
+    select coalesce(json_agg(row_to_json(t) order by t.created_at desc),'[]'::json)
+    from (
+      select c.id,c.name,c.legal_name,c.status,c.created_at,
+        (select count(*) from public.memberships m where m.company_id=c.id and m.status='ACTIVE')::integer as member_count,
+        (select count(*) from public.depots d where d.company_id=c.id)::integer as depot_count,
+        (select count(*) from public.packaging_items i where i.company_id=c.id)::integer as item_count,
+        (select count(*) from public.packaging_movements m where m.company_id=c.id)::integer as movement_count
+      from public.companies c
+    ) t
+  );
+end;
+$$;
+
+create or replace function public.reset_company_data(p_company_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+begin
+  if public.current_role() <> 'SUPER_ADMIN' then
+    raise exception 'Permission super administrateur requise';
+  end if;
+
+  delete from public.stock_ledger where company_id=p_company_id;
+  delete from public.debt_settlements where debt_account_id in (
+    select id from public.debt_accounts where company_id=p_company_id
+  );
+  delete from public.debt_entries where debt_account_id in (
+    select id from public.debt_accounts where company_id=p_company_id
+  );
+  delete from public.debt_accounts where company_id=p_company_id;
+  delete from public.approvals where movement_id in (
+    select id from public.packaging_movements where company_id=p_company_id
+  );
+  delete from public.daily_closures where business_day_id in (
+    select id from public.business_days where company_id=p_company_id
+  );
+  delete from public.business_days where company_id=p_company_id;
+  delete from public.packaging_movements where company_id=p_company_id;
+  delete from public.idempotency_keys where company_id=p_company_id;
+  delete from public.depot_user_assignments where company_id=p_company_id;
+  delete from public.packaging_items where company_id=p_company_id;
+  delete from public.audit_logs where company_id=p_company_id;
+  delete from public.subscriptions where company_id=p_company_id;
+  delete from public.depots where company_id=p_company_id;
+end;
+$$;
+
+create or replace function public.delete_company_completely(p_company_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+begin
+  if public.current_role() <> 'SUPER_ADMIN' then
+    raise exception 'Permission super administrateur requise';
+  end if;
+
+  perform public.reset_company_data(p_company_id);
+  delete from public.memberships where company_id=p_company_id;
+  delete from public.companies where id=p_company_id;
+end;
+$$;
+
+create or replace function public.list_company_user_emails(p_company_id uuid)
+returns table(email text)
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+begin
+  if public.current_role() <> 'SUPER_ADMIN' then
+    raise exception 'Permission super administrateur requise';
+  end if;
+
+  return query
+  select u.email::text
+  from public.memberships m
+  join auth.users u on u.id=m.user_id
+  where m.company_id=p_company_id and m.status='ACTIVE' and u.email is not null;
+end;
+$$;
+
 create or replace function public.create_company(
   p_name text,
   p_legal_name text default null

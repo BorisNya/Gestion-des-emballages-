@@ -185,6 +185,22 @@ export interface CompanyRow {
   updated_at: string;
 }
 
+export interface CompanyOverview {
+  id: string;
+  name: string;
+  legal_name: string | null;
+  status: string;
+  member_count: number;
+  depot_count: number;
+  item_count: number;
+  movement_count: number;
+  created_at: string;
+}
+
+export interface CompanyUserEmail {
+  email: string;
+}
+
 export interface MembershipRow {
   id: string;
   company_id: string;
@@ -200,6 +216,28 @@ export async function fetchCompanies(): Promise<CompanyRow[]> {
     const { data, error } = await getClient().rpc("list_companies");
     if (error) throw new Error(error.message);
     return (data as CompanyRow[] | null) ?? [];
+  }
+
+  export async function fetchCompanyOverviews(): Promise<CompanyOverview[]> {
+    const { data, error } = await getClient().rpc("list_company_overviews");
+    if (error) throw new Error(error.message);
+    return (data as CompanyOverview[] | null) ?? [];
+  }
+
+  export async function resetCompanyData(companyId: string): Promise<void> {
+    const { error } = await getClient().rpc("reset_company_data", { p_company_id: companyId });
+    if (error) throw new Error(error.message);
+  }
+
+  export async function deleteCompanyCompletely(companyId: string): Promise<void> {
+    const { error } = await getClient().rpc("delete_company_completely", { p_company_id: companyId });
+    if (error) throw new Error(error.message);
+  }
+
+  export async function fetchCompanyUserEmails(companyId: string): Promise<CompanyUserEmail[]> {
+    const { data, error } = await getClient().rpc("list_company_user_emails", { p_company_id: companyId });
+    if (error) throw new Error(error.message);
+    return (data as CompanyUserEmail[] | null) ?? [];
   }
   const { data, error } = await getClient().from("companies").select("id,name,legal_name,status,timezone,phone,email,created_at,updated_at").order("created_at", { ascending: false });
   if (error) throw new Error(error.message);

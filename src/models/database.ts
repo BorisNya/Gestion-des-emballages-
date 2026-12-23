@@ -102,6 +102,10 @@ export interface Database {
       create_company: { Args: { p_name: string; p_legal_name?: string | null }; Returns: string };
       list_companies: { Args: Record<string, never>; Returns: Database["public"]["Tables"]["companies"]["Row"][] };
       list_memberships: { Args: Record<string, never>; Returns: Database["public"]["Tables"]["memberships"]["Row"][] };
+      list_company_overviews: { Args: Record<string, never>; Returns: unknown[] };
+      reset_company_data: { Args: { p_company_id: string }; Returns: unknown };
+      delete_company_completely: { Args: { p_company_id: string }; Returns: unknown };
+      list_company_user_emails: { Args: { p_company_id: string }; Returns: { email: string }[] };
       current_role: { Args: Record<string, never>; Returns: string };
       current_company_id: { Args: Record<string, never>; Returns: string };
       submit_packaging_movement: { Args: { p_idempotency_key: string; p_source_depot: string | null; p_destination_depot: string | null; p_item_id: string; p_quantity: number; p_movement_date?: string; p_reason?: string | null }; Returns: string };
