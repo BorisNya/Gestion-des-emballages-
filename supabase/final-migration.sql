@@ -788,6 +788,23 @@ begin
 end;
 $$;
 
+create or replace function public.list_memberships()
+returns setof public.memberships
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+begin
+  if public.current_role() <> 'SUPER_ADMIN' then
+    raise exception 'Permission super administrateur requise';
+  end if;
+  return query
+  select *
+  from public.memberships
+  order by created_at desc;
+end;
+$$;
+
 create or replace function public.create_company(
   p_name text,
   p_legal_name text default null
@@ -964,6 +981,7 @@ grant execute on function public.settle_debt_account(uuid,numeric,text) to authe
 grant execute on function public.close_business_day(uuid,date) to authenticated;
 grant execute on function public.create_membership_by_email(text,text,uuid) to authenticated;
 grant execute on function public.create_membership_for_user(uuid,text,uuid) to authenticated;
+grant execute on function public.list_memberships() to authenticated;
 
 do $$
 begin

@@ -231,6 +231,12 @@ export async function deleteCompany(companyId: string) {
 }
 
 export async function fetchMemberships(): Promise<MembershipRow[]> {
+  const { data: roleData, error: roleError } = await getClient().rpc("current_role");
+  if (!roleError && roleData === "SUPER_ADMIN") {
+    const { data, error } = await getClient().rpc("list_memberships");
+    if (error) throw new Error(error.message);
+    return (data as MembershipRow[] | null) ?? [];
+  }
   const { data, error } = await getClient().from("memberships").select("id,company_id,user_id,role,status,created_at").order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return data ?? [];
