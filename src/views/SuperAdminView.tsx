@@ -37,9 +37,16 @@ export function SuperAdminView() {
     setLoading(true);
     setError("");
     try {
-      const [comps, mems] = await Promise.all([fetchCompanies(), fetchMemberships()]);
-      setCompanies(comps);
-      setMemberships(mems);
+      const companiesResult = await fetchCompanies()
+        .then((value) => ({ value, error: null }))
+        .catch((error: unknown) => ({ value: [] as CompanyRow[], error }));
+      const membershipsResult = await fetchMemberships()
+        .then((value) => ({ value, error: null }))
+        .catch((error: unknown) => ({ value: [] as MembershipRow[], error }));
+      setCompanies(companiesResult.value);
+      setMemberships(membershipsResult.value);
+      if (companiesResult.error) throw companiesResult.error;
+      if (membershipsResult.error) throw membershipsResult.error;
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

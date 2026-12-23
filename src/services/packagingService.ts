@@ -207,7 +207,7 @@ export async function fetchCompanies(): Promise<CompanyRow[]> {
 }
 
 export async function createCompany(name: string, legalName: string | null) {
-  const { error } = await getClient().rpc("create_company", {
+  const { data, error } = await getClient().rpc("create_company", {
     p_name: name.trim(),
     p_legal_name: legalName?.trim() || null,
   });
@@ -217,6 +217,7 @@ export async function createCompany(name: string, legalName: string | null) {
     }
     throw new Error(error.message);
   }
+  if (!data) throw new Error("La société n’a pas pu être créée.");
 }
 
 export async function updateCompany(companyId: string, updates: { name?: string; legal_name?: string | null; status?: string }) {
