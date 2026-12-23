@@ -195,6 +195,12 @@ export interface MembershipRow {
 }
 
 export async function fetchCompanies(): Promise<CompanyRow[]> {
+  const { data: roleData, error: roleError } = await getClient().rpc("current_role");
+  if (!roleError && roleData === "SUPER_ADMIN") {
+    const { data, error } = await getClient().rpc("list_companies");
+    if (error) throw new Error(error.message);
+    return (data as CompanyRow[] | null) ?? [];
+  }
   const { data, error } = await getClient().from("companies").select("id,name,legal_name,status,timezone,phone,email,created_at,updated_at").order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return data ?? [];

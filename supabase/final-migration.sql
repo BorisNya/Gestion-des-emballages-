@@ -778,6 +778,23 @@ begin
 end;
 $$;
 
+create or replace function public.list_companies()
+returns setof public.companies
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+begin
+  if public.current_role() <> 'SUPER_ADMIN' then
+    raise exception 'Permission super administrateur requise';
+  end;
+  return query
+  select *
+  from public.companies
+  order by created_at desc;
+end;
+$$;
+
 alter table public.companies enable row level security;
 alter table public.memberships enable row level security;
 alter table public.depots enable row level security;
@@ -905,6 +922,7 @@ revoke insert,update,delete on public.packaging_movements from authenticated;
 
 grant execute on function public.bootstrap_tenant(text) to authenticated;
 grant execute on function public.create_company(text,text) to authenticated;
+grant execute on function public.list_companies() to authenticated;
 grant execute on function public.record_packaging_movement(text,uuid,integer,text,date,text,text) to authenticated;
 grant execute on function public.submit_packaging_movement(text,uuid,uuid,uuid,numeric,date,text) to authenticated;
 grant execute on function public.validate_packaging_movement(uuid,text,text) to authenticated;
