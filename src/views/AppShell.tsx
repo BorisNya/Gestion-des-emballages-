@@ -13,27 +13,41 @@ const roleNavigation: Record<string, { page: PageName; icon: string; label: stri
     { page: "create-user", icon: "➕", label: "Créer un utilisateur" },
   ],
   DG: [
-    { page: "dg-dashboard", icon: "â–¦", label: "Tableau de bord DG" },
-    { page: "stock", icon: "â–¤", label: "Mes emballages" },
-    { page: "movements", icon: "â‡„", label: "Mouvements" },
-    { page: "history", icon: "â—·", label: "Historique" },
-    { page: "depots", icon: "â­", label: "Dépôts" },
-    { page: "validation", icon: "â", label: "Validations" },
-    { page: "debts", icon: "â", label: "Dettes" },
-    { page: "closures", icon: "â", label: "Clôtures" },
-    { page: "personnel", icon: "â", label: "Personnel" },
+    { page: "dg-dashboard", icon: "▦", label: "Tableau de bord DG" },
+    { page: "stock", icon: "▤", label: "Mes emballages" },
+    { page: "movements", icon: "⇄", label: "Mouvements" },
+    { page: "history", icon: "◷", label: "Historique" },
+    { page: "depots", icon: "⌂", label: "Dépôts" },
+    { page: "validation", icon: "✓", label: "Validations" },
+    { page: "debts", icon: "♧", label: "Dettes" },
+    { page: "closures", icon: "●", label: "Clôtures" },
+    { page: "personnel", icon: "👥", label: "Personnel" },
   ],
   CHEF_DEPOT: [
-    { page: "chef-depot", icon: "â­", label: "Chef de Dépôt" },
-    { page: "stock", icon: "â–¤", label: "Mes emballages" },
-    { page: "movements", icon: "â‡„", label: "Mouvements" },
-    { page: "history", icon: "â—·", label: "Historique" },
-    { page: "depots", icon: "â­", label: "Dépôts" },
+    { page: "chef-depot", icon: "⌂", label: "Chef de Dépôt" },
+    { page: "stock", icon: "▤", label: "Mes emballages" },
+    { page: "movements", icon: "⇄", label: "Mouvements" },
+    { page: "history", icon: "◷", label: "Historique" },
+    { page: "depots", icon: "⌂", label: "Dépôts" },
+  ],
+  RESPONSABLE_DEPOT: [
+    { page: "chef-depot", icon: "⌂", label: "Chef de Dépôt" },
+    { page: "stock", icon: "▤", label: "Mes emballages" },
+    { page: "movements", icon: "⇄", label: "Mouvements" },
+    { page: "history", icon: "◷", label: "Historique" },
+    { page: "depots", icon: "⌂", label: "Dépôts" },
+  ],
+  GESTIONNAIRE: [
+    { page: "chef-depot", icon: "⌂", label: "Chef de Dépôt" },
+    { page: "stock", icon: "▤", label: "Mes emballages" },
+    { page: "movements", icon: "⇄", label: "Mouvements" },
+    { page: "history", icon: "◷", label: "Historique" },
+    { page: "depots", icon: "⌂", label: "Dépôts" },
   ],
   RESPONSABLE_EMBALLAGE: [
     { page: "responsable-emballage", icon: "📦", label: "Responsable Emballages" },
-    { page: "stock", icon: "â–¤", label: "Mes emballages" },
-    { page: "movements", icon: "â‡„", label: "Mouvements" },
+    { page: "stock", icon: "▤", label: "Mes emballages" },
+    { page: "movements", icon: "⇄", label: "Mouvements" },
   ],
   CLIENT: [
     { page: "client-portail", icon: "👤", label: "Portail Client" },
@@ -69,7 +83,7 @@ export function AppShell({
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">E</div>
-          <div><div className="brand-name">Emballages</div><div className="brand-caption">Gestion de dÃ©pÃ´t</div></div>
+          <div><div className="brand-name">Emballages</div><div className="brand-caption">Gestion de dépôt</div></div>
         </div>
         <div className="nav-label">Espace de travail</div>
         <nav className="nav" aria-label="Navigation principale">
@@ -86,8 +100,8 @@ export function AppShell({
             </button>
           ))}
         </nav>
-        <div className="connection-state"><span className="connection-dot" />Base Supabase connectÃ©e</div>
-        <div className="sidebar-bottom">Suivi des consignes Â· DonnÃ©es synchronisÃ©es</div>
+        <div className="connection-state"><span className="connection-dot" />Base Supabase connectée</div>
+        <div className="sidebar-bottom">Suivi des consignes · Données synchronisées</div>
       </aside>
       <main className="main">
         <header className="topbar">
@@ -97,7 +111,7 @@ export function AppShell({
             <div className="user-chip">
               <div className="avatar">{email.charAt(0).toUpperCase() || "D"}</div>
               <div><div className="user-name">{email}</div><div className="user-role">{userRole ? userRole.replace(/_/g, " ") : "Dépôt partagé"}</div></div>
-              <button className="btn btn-light signout-btn" onClick={onLogout} type="button">DÃ©connexion</button>
+              <button className="btn btn-light signout-btn" onClick={onLogout} type="button">Déconnexion</button>
             </div>
           </div>
         </header>
@@ -105,8 +119,8 @@ export function AppShell({
           {dataError && (
             <div className="auth-status show error data-error" role="alert">
               <span>{dataError}</span>
-              <button className="text-link" onClick={onRetry} type="button">RÃ©essayer</button>
-              <button className="text-link" onClick={onDismissError} type="button" aria-label="Fermer">Ã—</button>
+              <button className="text-link" onClick={onRetry} type="button">Réessayer</button>
+              <button className="text-link" onClick={onDismissError} type="button" aria-label="Fermer">×</button>
             </div>
           )}
           {children}

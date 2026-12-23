@@ -1,13 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../models/database";
 
-const supabaseUrl =
-  import.meta.env.VITE_SUPABASE_URL ||
-  "https://ufdgjsybzicmcgfsjaiv.supabase.co";
-const supabaseKey =
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  "sb_publishable_A6N08F8IVv6HyrFXMqH09Q_ZIgH7bJU";
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey);
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseKey);
+export const supabase = isSupabaseConfigured
+  ? createClient<Database>(supabaseUrl!, supabaseKey!)
+  : null;

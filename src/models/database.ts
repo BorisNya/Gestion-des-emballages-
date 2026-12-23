@@ -109,6 +109,10 @@ export interface Database {
         Args: { p_depot_id: string; p_business_date: string };
         Returns: string | null;
       };
+      create_membership_by_email: {
+        Args: { p_email: string; p_role: string; p_company_id: string };
+        Returns: string;
+      };
       record_packaging_movement: {
         Args: {
           p_type: MovementType;

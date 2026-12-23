@@ -7,7 +7,7 @@ import { supabase } from "./supabaseClient";
 
 function getClient() {
   if (!supabase) {
-    throw new Error("Configuration Supabase absente. CrÃ©ez un fichier .env.local.");
+    throw new Error("Configuration Supabase absente. Créez un fichier .env.local.");
   }
   return supabase;
 }
@@ -223,7 +223,11 @@ export async function fetchMemberships(): Promise<MembershipRow[]> {
 
 export async function createMembership(email: string, _fullName: string | null, role: "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE", companyId: string | null) {
   if (!companyId) throw new Error("Sélectionnez une société avant d'ajouter un membre.");
-  const { error } = await getClient().from("memberships").insert({ company_id: companyId, user_id: email, role, status: "ACTIVE" });
+  const { error } = await getClient().rpc("create_membership_by_email", {
+    p_email: email,
+    p_role: role,
+    p_company_id: companyId,
+  });
   if (error) throw new Error(error.message);
 }
 export async function updateMembership(membershipId: string, updates: { role?: "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE"; status?: string }) {

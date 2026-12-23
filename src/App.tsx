@@ -165,7 +165,7 @@ export default function App() {
         {controller.page === "responsable-emballage" && <ResponsableEmballageView companyId={userCompanyId ?? ""} />}
         {controller.page === "client-portail" && <ClientPortailView companyId={userCompanyId ?? ""} />}
         {controller.page === "partenaire-portail" && <PartenairePortailView companyId={userCompanyId ?? ""} />}
-        {controller.loading && <div className="loading-inline" role="status">Actualisation des donnÃ©esâ€¦</div>}
+        {controller.loading && <div className="loading-inline" role="status">Actualisation des données…</div>}
       </AppShell>
       {controller.movementOpen && (
         <MovementDialog

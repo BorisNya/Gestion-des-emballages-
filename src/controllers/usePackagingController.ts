@@ -106,7 +106,11 @@ export function usePackagingController(): PackagingController {
       if (sessionData.session) setUser(sessionData.session.user);
       setAuthLoading(false);
     });
-    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        setUser(session?.user ?? null);
+        return;
+      }
       if (event === "SIGNED_OUT") {
         setUser(null);
         setData(EMPTY_PACKAGING_DATA);

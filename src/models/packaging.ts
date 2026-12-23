@@ -94,23 +94,23 @@ export function formatDate(date: string): string {
 }
 
 export function movementErrorMessage(error: unknown): string {
-  if (!(error instanceof Error)) return "Une erreur est survenue. RÃ©essayez.";
+  if (!(error instanceof Error)) return "Une erreur est survenue. Réessayez.";
   if (error.message.includes("Invalid login credentials")) {
     return "Adresse e-mail ou mot de passe incorrect.";
   }
   if (error.message.includes("Failed to fetch")) {
-    return "Connexion Ã  Supabase impossible. VÃ©rifiez votre Internet et la configuration.";
+    return "Connexion à Supabase impossible. Vérifiez votre Internet et la configuration.";
   }
   if (error.message.includes("23505")) {
-    return "Un emballage porte dÃ©jÃ  ce nom dans le dÃ©pÃ´t.";
+    return "Un emballage porte déjà ce nom dans le dépôt.";
   }
   if (error.message.includes("42501") || error.message.includes("PGRST301")) {
-    return "AccÃ¨s refusÃ©. VÃ©rifiez que votre compte est autorisÃ©.";
+    return "Accès refusé. Vérifiez que votre compte est autorisé.";
   }
   if (
     error.message.includes("Stock insuffisant") ||
-    error.message.includes("Retour supÃ©rieur") ||
-    error.message.includes("QuantitÃ© supÃ©rieure") ||
+    error.message.includes("Retour supérieur") ||
+    error.message.includes("Quantité supérieure") ||
     error.message.includes("Type de mouvement")
   ) {
     return error.message;

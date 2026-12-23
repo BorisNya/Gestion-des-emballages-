@@ -3,11 +3,16 @@ import { supabase } from "../services/supabaseClient";
 import { createMembership, fetchCompanies } from "../services/packagingService";
 import type { CompanyRow } from "../services/packagingService";
 
-const ROLES: { value: "SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE"; label: string }[] = [
+type CreateRole = "SUPER_ADMIN" | "SUPER_CTI" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_DEPOT" | "RESPONSABLE_EMBALLAGE" | "GESTIONNAIRE" | "CLIENT" | "PARTENAIRE";
+
+const ROLES: { value: CreateRole; label: string }[] = [
   { value: "SUPER_ADMIN", label: "Super Utilisateur" },
+  { value: "SUPER_CTI", label: "Super administrateur CTI" },
   { value: "DG", label: "Directeur Général" },
   { value: "CHEF_DEPOT", label: "Chef de Dépôt" },
+  { value: "RESPONSABLE_DEPOT", label: "Responsable de dépôt" },
   { value: "RESPONSABLE_EMBALLAGE", label: "Responsable des Emballages" },
+  { value: "GESTIONNAIRE", label: "Gestionnaire" },
   { value: "CLIENT", label: "Client" },
   { value: "PARTENAIRE", label: "Partenaire" },
 ];
@@ -16,7 +21,7 @@ export function CreateUserView() {
   const [companies, setCompanies] = useState<CompanyRow[]>([]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"SUPER_ADMIN" | "DG" | "CHEF_DEPOT" | "RESPONSABLE_EMBALLAGE" | "CLIENT" | "PARTENAIRE">("DG");
+  const [role, setRole] = useState<CreateRole>("DG");
   const [companyId, setCompanyId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -39,6 +44,10 @@ export function CreateUserView() {
     event.preventDefault();
     setError("");
     setSuccess("");
+    if (!supabase) {
+      setError("Configuration Supabase absente.");
+      return;
+    }
     setLoading(true);
     try {
       const { data: superSession } = await supabase.auth.getSession();
